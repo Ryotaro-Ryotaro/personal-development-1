@@ -97,11 +97,12 @@ API の通信は axios を使わず、ブラウザ標準の fetch に薄いラ�
 ### 2-1. 全体
 
 ```
-denden-portal/
+personal-development-1/
 ├── backend/                 Django（API サーバー）
 ├── frontend/                React（画面）
 ├── docs/
-│   ├── designs.md           設計書（このファイル）
+│   ├── designs.md           開発環境と構成（このファイル）
+│   ├── requirements.md      要件・機能設計（機能、画面、データ、API）
 │   ├── setup.md             開発環境の作り方
 │   └── decisions/           設計で迷って決めたことの記録（1 件 1 ファイル）
 ├── .github/
