@@ -1,0 +1,32 @@
+# 環境変数（.env.example だけコミットする）
+.env
+.env.*
+!.env.example
+
+# Python / Django
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+backend/media/
+backend/staticfiles/
+
+# Node / React
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# エディタ・OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code の個人設定
+.claude/settings.local.json
