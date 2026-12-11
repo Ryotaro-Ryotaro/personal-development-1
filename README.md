@@ -1,55 +1,75 @@
-# 電電ポータル
+# レジュモン
 
-大学生向けの勉強ハブ。授業ごとに「課題の期限管理」と「授業ノートの共有」ができるウェブアプリ。個人開発で、まずは MVP を 11 週間で公開する。
+仲間内の大学生向けの問題データベース。授業資料の PDF をアップロードすると、AI（Claude API）が問題・解答・解説を自動で作成し、単元やキーワードで検索したり、類題を引いたり、小テストで復習したりできるウェブアプリ。個人開発の最初の作品。
 
-## 主な機能（MVP）
+## 主な機能
 
-- メールアドレスでの登録・ログイン（メール認証、パスワード再設定つき）
-- 授業の登録と参加（他の人が作った同じ授業に参加できる）
-- 課題の期限管理（個人用）と、締切 24 時間前のメール通知
-- 授業ごとのノート共有（Markdown、PDF 添付、コメント）
-- 今週の締切と新着ノートをまとめたダッシュボード
+### 第 1 段階（MVP）
+
+- 招待制ログイン（許可したメールアドレスだけが登録できる）
+- 授業と単元の管理（単元一覧は AI が提案し、管理者が承認）
+- 資料 PDF のアップロードと閲覧（講義資料、手書きノートなど）
+- 問題の自動作成（デフォルト: 基礎 2・標準 3・応用 1 の計 6 問。作成者が変更可）
+- 問題・解答・解説・単元・キーワード・難易度の管理、数式は KaTeX で表示
+- 検索と類題の表示、ボタン 1 つで類題の追加作成（作成待ちにして後で作り、通知）
+- 小テスト（採点なし、「解けた／解けなかった」を記録）と、2 週間後の復習リスト
+- 誤り報告（1 件で作成者と管理者に通知、3 件で非表示）
+- アプリ内通知とメール通知
+- 選んだ問題を問題集として印刷・PDF 保存
+- ホーム画面に追加できる PWA
+
+### 第 2 段階
+
+- 解答回数と復習日にもとづく「次に勉強する単元」の提案
+- AI と相談しながら試験日から逆算して勉強計画を作るエージェント
+- プッシュ通知、グラフや回路図の SVG
+
+### 第 3 段階
+
+- 外国語の文法問題、問題へのコメントなど
 
 ## 技術構成
 
 | 層 | 技術 |
 | --- | --- |
-| フロントエンド | React + TypeScript + Vite（Node.js 24 LTS / npm）、CSS Modules |
+| フロントエンド | React + TypeScript + Vite（Node.js 24 LTS / npm）、CSS Modules、KaTeX、PWA |
 | バックエンド | Django 5.2 LTS + Django REST framework（Python 3.13 / uv） |
-| 認証 | JWT（djangorestframework-simplejwt） |
-| DB | PostgreSQL 17 |
+| 認証 | JWT（djangorestframework-simplejwt）、招待制 |
+| AI | Claude API（公式 Python SDK、Message Batches API） |
+| DB | PostgreSQL 17（日本語検索に pg_trgm） |
 | 開発用メール | Mailpit |
-| CI | GitHub Actions |
+| CI・定期実行 | GitHub Actions（問題作成ジョブは 4 時間おき） |
 
 開発中は PostgreSQL と Mailpit だけを Docker で動かし、Django と React は PC 上で直接動かす。
+
+## AI の費用
+
+全体の月の上限は 4,000 円。費用は使用量に応じて利用者から回収するため、ユーザーごとの使用量と概算金額を記録する（読み取り専用）。勉強計画エージェントは 1 人月 500 円が目安で、超えそうになると通知する。API の使用量はアプリの DB に記録し、上限に近づいたら新しい作成依頼を止める。目安（Batch API 利用時の概算）は、30 ページの資料から 6 問の作成（単元の案を含む）が約 40〜70 円、類題 3 問が約 4〜7 円（`docs/ai.md` の 6-3）。
 
 ## ドキュメント
 
 | ファイル | 内容 |
 | --- | --- |
-| [docs/requirements.md](docs/requirements.md) | 何を作るか: 機能と MVP の範囲、画面、データモデル、API、認証と権限、ロードマップ、決定事項 |
-| [docs/designs.md](docs/designs.md) | どう作るか: ツールとバージョン、Docker の使い方、フォルダ構成、命名規則、開発前に決めたこと |
-| [CLAUDE.md](CLAUDE.md) | Claude Code 向けの要点と進め方 |
-| docs/setup.md | 開発環境の作り方（週 1 で作成予定） |
-
-2 つの設計書が食い違うときは `docs/designs.md` を優先する。
+| [CLAUDE.md](CLAUDE.md) | 何を作るか（機能、決定事項）と、Claude Code 向けの進め方。**現在の正** |
+| [docs/requirements.md](docs/requirements.md) | 何を作るかの詳細: 主な流れ、画面、データモデル、API、権限、通知、ロードマップ |
+| [docs/ai.md](docs/ai.md) | Claude API 連携: 作成の流れ、プロンプトと出力形式、使用量と予算、定期ジョブ |
+| [docs/designs.md](docs/designs.md) | どう作るか: ツールとバージョン、Docker、ライブラリ、フォルダ構成、命名規則、開発前に決めること |
+| [docs/decisions/](docs/decisions/) | 迷って決めたことの記録（1 件 1 ファイル） |
 
 ## Claude Code で開発するとき
 
 リポジトリ直下で Claude Code を起動すると、`CLAUDE.md` が自動で読み込まれる。最初は次のように頼む。
 
 ```
-CLAUDE.md と docs/requirements.md、docs/designs.md を読んで、ロードマップの週 1（環境構築）から始めて。
+CLAUDE.md と docs/requirements.md、docs/designs.md を読んで、第 1 段階の環境構築から始めて。
 ```
-
-設計を変えたときは、コードと同じ PR で `docs/` と `CLAUDE.md` も更新する。
 
 ## 開発の進め方
 
 - 作業は Issue ごとに `feature/xxx` などのブランチを切り、PR 経由で `main` にマージする
 - コミットは Conventional Commits（`feat:` `fix:` `docs:` `chore:`）
-- `.env` や秘密情報はコミットしない（`.env.example` だけ置く）
+- `.env` や秘密情報（Claude API キーを含む）はコミットしない（`.env.example` だけ置く）
 
 ## 状態
 
-設計が完了し、環境構築（週 1）の前。デプロイ先は 9 週目までに決める。
+2026-12-11 にアプリ名を「電電ポータル」から「レジュモン」に、内容を「課題管理とノート共有」から「問題データベース」に変更。環境構築の前。
