@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, status
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -11,13 +12,15 @@ from rest_framework.views import APIView
 from core.pagination import StandardPagination
 from core.permissions import IsAdmin
 
-from ..models import Topic
+from ..models import Topic, TopicImage
 from ..serializers import (
     EditorTopicListSerializer,
     EditorTopicSerializer,
     EditorTopicWriteSerializer,
+    ImageUploadSerializer,
+    UploadedImageSerializer,
 )
-from ..services import QuestionData, TopicData, save_topic
+from ..services import QuestionData, TopicData, save_topic, touch_content
 
 EDITOR_PERMISSIONS = [IsAuthenticated, IsAdmin]
 
@@ -90,4 +93,38 @@ class EditorTopicDetailView(APIView):
     @extend_schema(responses={204: None})
     def delete(self, request, pk: int):
         get_object_or_404(Topic, pk=pk).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class EditorImageUploadView(APIView):
+    """テーマに図をアップロードする。保存済みのテーマにだけ付けられる。"""
+
+    permission_classes = EDITOR_PERMISSIONS
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(request=ImageUploadSerializer, responses={201: UploadedImageSerializer})
+    def post(self, request, pk: int):
+        topic = get_object_or_404(Topic, pk=pk)
+        serializer = ImageUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        image = TopicImage.objects.create(
+            topic=topic,
+            file=serializer.validated_data["file"],
+            alt=serializer.validated_data["alt"],
+        )
+        touch_content(topic)
+        return Response(UploadedImageSerializer(image).data, status=status.HTTP_201_CREATED)
+
+
+class EditorImageDetailView(APIView):
+    """図を消す（ファイルも消える）。"""
+
+    permission_classes = EDITOR_PERMISSIONS
+
+    @extend_schema(responses={204: None})
+    def delete(self, request, pk: int):
+        image = get_object_or_404(TopicImage.objects.select_related("topic"), pk=pk)
+        topic = image.topic
+        image.delete()
+        touch_content(topic)
         return Response(status=status.HTTP_204_NO_CONTENT)
