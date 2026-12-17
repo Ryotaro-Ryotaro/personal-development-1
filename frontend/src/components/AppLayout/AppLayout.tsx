@@ -13,7 +13,7 @@ export function AppLayout() {
   const wide = useWide()
   return (
     <>
-      <Header />
+      <Header wide={wide} />
       <PageLayout wide={wide}>
         <Outlet />
       </PageLayout>

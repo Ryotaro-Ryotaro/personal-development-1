@@ -13,12 +13,25 @@ test('知らない命令を、場所と行と一緒に返す', () => {
 
   expect(errors).toHaveLength(1)
   expect(errors[0]).toMatchObject({ where: '本文', line: 3, expression: '\\fracc{1}{2}' })
-  expect(errors[0].message).toContain('知らない命令')
+  // 命令の名前だけを出し、KaTeX の説明の後ろの式（下線の記号つき）は出さない
+  expect(errors[0].message).toBe('知らない命令です（\\fracc）')
 })
 
-test('閉じ忘れの括弧や環境もエラーにする', () => {
-  expect(findMathErrors('$\\frac{1}{2$', '本文')).toHaveLength(1)
-  expect(findMathErrors('$$\n\\begin{pmatrix} a \\end{bmatrix}\n$$', '本文')).toHaveLength(1)
+test('閉じ忘れの括弧や環境もエラーにし、分かる言葉で説明する', () => {
+  const brace = findMathErrors('$\\frac{1}{2$', '本文')
+  const env = findMathErrors('$$\n\\begin{pmatrix} a \\end{bmatrix}\n$$', '本文')
+
+  expect(brace).toHaveLength(1)
+  expect(brace[0].message).toContain('括弧')
+  expect(env).toHaveLength(1)
+  expect(env[0].message).toContain('\\begin と \\end')
+  for (const error of [...brace, ...env]) expect(error.message).not.toMatch(/\u0332|position/)
+})
+
+test('^ や _ の後ろが空なら、そう説明する', () => {
+  expect(findMathErrors('$x^$', '本文')[0].message).toBe(
+    '「^」の後ろに中身がありません（例: x^{2}）',
+  )
 })
 
 test('数式の中の全角の文字はエラーにする', () => {

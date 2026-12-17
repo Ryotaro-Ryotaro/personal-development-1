@@ -1,7 +1,8 @@
 import { Link, useSearchParams } from 'react-router'
 
-import { Button } from '../../../components/Button/Button'
 import { LoadState } from '../../../components/LoadState/LoadState'
+import { Pager } from '../../../components/Pager/Pager'
+import { usePage } from '../../../components/Pager/usePage'
 import { PageTitle } from '../../../components/PageTitle/PageTitle'
 import { DraftBadge } from '../../../components/StatusBadge/StatusBadge'
 import { ToggleGroup } from '../../../components/ToggleGroup/ToggleGroup'
@@ -20,15 +21,10 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
 export function EditorListPage() {
   const [params, setParams] = useSearchParams()
   const status = (params.get('status') ?? 'draft') as StatusFilter
-  const page = Number(params.get('page') ?? '1') || 1
+  const page = usePage()
   const { data, error } = useEditorTopics(status, page)
 
-  const go = (next: { status?: StatusFilter; page?: number }) => {
-    const nextParams = new URLSearchParams()
-    nextParams.set('status', next.status ?? status)
-    if ((next.page ?? 1) > 1) nextParams.set('page', String(next.page))
-    setParams(nextParams)
-  }
+  const changeStatus = (next: StatusFilter) => setParams(new URLSearchParams({ status: next }))
 
   return (
     <div className={styles.page}>
@@ -38,12 +34,7 @@ export function EditorListPage() {
           新しいテーマ
         </Link>
       </div>
-      <ToggleGroup
-        label="状態"
-        options={STATUS_OPTIONS}
-        value={status}
-        onChange={(value) => go({ status: value, page: 1 })}
-      />
+      <ToggleGroup label="状態" options={STATUS_OPTIONS} value={status} onChange={changeStatus} />
       {!data ? (
         <LoadState error={error} />
       ) : data.results.length === 0 ? (
@@ -66,22 +57,7 @@ export function EditorListPage() {
               </li>
             ))}
           </ul>
-          <div className={styles.pager}>
-            <Button
-              variant="secondary"
-              disabled={!data.previous}
-              onClick={() => go({ page: page - 1 })}
-            >
-              前へ
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={!data.next}
-              onClick={() => go({ page: page + 1 })}
-            >
-              次へ
-            </Button>
-          </div>
+          <Pager hasPrevious={Boolean(data.previous)} hasNext={Boolean(data.next)} />
         </>
       )}
     </div>

@@ -27,8 +27,3 @@
 .newLink:hover {
   background: var(--gray-6);
 }
-
-.pager {
-  display: flex;
-  gap: var(--space-2);
-}

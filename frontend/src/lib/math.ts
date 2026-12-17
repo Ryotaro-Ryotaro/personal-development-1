@@ -36,12 +36,22 @@ function collectMath(node: Nodes, found: { value: string; display: boolean; line
 
 function explain(error: unknown): string {
   const raw = error instanceof Error ? error.message.replace(/^KaTeX parse error: /, '') : ''
-  if (/Undefined control sequence/.test(raw))
-    return `知らない命令です（${raw.split(':').pop()?.trim()}）`
-  if (/unicodeTextInMathMode|Unicode text character/.test(raw)) {
+  // KaTeX の説明の後ろには「at position 9: 式（エラーの所に下線の記号）」が付くので取り除く
+  const message = raw.replace(/ at (position \d+|end of input):[\s\S]*$/, '').trim()
+  const command = message.match(/Undefined control sequence: (\\\S+)/)
+  if (command) return `知らない命令です（${command[1]}）`
+  if (/unicodeTextInMathMode|Unicode text character/.test(message)) {
     return '数式の中に全角の文字があります。数式の中は半角にし、日本語は \\text{} で囲んでください'
   }
-  return raw || '数式を読み取れません'
+  const after = message.match(/^Expected group after '(.+?)'/)
+  if (after) return `「${after[1]}」の後ろに中身がありません（例: x^{2}）`
+  if (/^Expected '\}'|^Expected group|^Unexpected end of input/.test(message)) {
+    return `括弧 { } の対応が取れていません（${message}）`
+  }
+  if (/Mismatch|\\end/.test(message)) {
+    return `\\begin と \\end の組み合わせが合っていません（${message}）`
+  }
+  return message ? `数式を読み取れません（${message}）` : '数式を読み取れません'
 }
 
 export function findMathErrors(markdown: string, where: string): MathError[] {
