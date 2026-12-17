@@ -1,0 +1,34 @@
+import pytest
+from django.core.management import CommandError, call_command
+from django.test import override_settings
+
+from accounts.models import User
+from catalog.models import Field, Subject, Unit
+from core import seed_data
+from topics.models import CheckQuestion, Topic
+
+
+def counts():
+    return [m.objects.count() for m in (User, Field, Subject, Unit, Topic, CheckQuestion)]
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=True)
+def test_seed_is_idempotent():
+    call_command("seed", verbosity=0)
+    first = counts()
+    call_command("seed", verbosity=0)
+
+    assert counts() == first
+    assert Topic.objects.filter(status=Topic.Status.DRAFT).exists()
+    assert Topic.objects.published().exists()
+    admin = User.objects.get(email="admin@example.com")
+    assert admin.is_staff and admin.check_password(seed_data.SEED_PASSWORD)
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=False)
+def test_seed_refuses_to_run_without_debug():
+    with pytest.raises(CommandError):
+        call_command("seed", verbosity=0)
+    assert User.objects.count() == 0
