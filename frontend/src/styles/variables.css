@@ -19,6 +19,7 @@
 
   /* 文字（行の高さも 8 の倍数に合わせる） */
   --font-sans: system-ui, 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --text-sm: 14px;
   --leading-sm: 24px;
   --text-md: 16px;
@@ -31,6 +32,7 @@
   --radius: 8px;
   --border: 1px solid var(--gray-2);
   --content-width: 720px; /* 本文の最大幅。数式の入った長い行も読める幅 */
+  --wide-width: 1440px; /* 編集画面（入力とプレビューを左右に並べる）の最大幅 */
   --form-width: 400px; /* ログインなどのフォームの最大幅 */
   --control-height: 48px; /* ボタンと入力欄の高さ（指で押しやすい大きさ） */
 }

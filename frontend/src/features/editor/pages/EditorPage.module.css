@@ -1,0 +1,169 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.viewLink {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: 1fr calc(var(--space-8) * 2);
+  gap: var(--space-2);
+}
+
+.unitField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  padding: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+}
+
+.select {
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--gray-4);
+  border-radius: var(--radius);
+  background: var(--gray-0);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* プレビューは入力をスクロールしても見えるように、画面の上に留める */
+.preview {
+  position: sticky;
+  top: var(--space-2);
+  max-height: calc(100vh - var(--space-4));
+  min-width: 0;
+  padding-left: var(--space-4);
+  border-left: var(--border);
+  overflow-y: auto;
+}
+
+.mobileTabs {
+  display: none;
+}
+
+.footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: var(--border);
+  background: var(--gray-0);
+}
+
+.problems {
+  margin: 0;
+  padding-left: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+div.problems {
+  padding-left: 0;
+}
+
+div.problems ul {
+  margin: 0;
+  padding-left: var(--space-3);
+}
+
+.problemTitle {
+  font-weight: 700;
+}
+
+.problems code {
+  padding: 0 var(--space-1);
+  background: var(--gray-1);
+  font-family: var(--font-mono);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.status legend {
+  float: left;
+  margin-right: var(--space-1);
+}
+
+.dirty {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--gray-6);
+}
+
+.delete {
+  margin-left: auto;
+}
+
+/* スマホでは入力とプレビューをタブで切り替える */
+@media (max-width: 639px) {
+  .mobileTabs {
+    display: flex;
+  }
+
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .columns[data-view='input'] .preview,
+  .columns[data-view='preview'] .input {
+    display: none;
+  }
+
+  .preview {
+    position: static;
+    max-height: none;
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .meta {
+    grid-template-columns: 1fr;
+  }
+}

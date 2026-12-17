@@ -162,3 +162,18 @@ export const browseApi = {
   'GET /units/101/': () => ({ body: testUnit }),
   'GET /topics/1000/': () => ({ body: testTopic }),
 }
+
+export const testEditorTopic = {
+  id: 1000,
+  unit: { id: 101, title: '方程式の基本' },
+  subject: { id: 11, name: '線形代数学' },
+  title: '一次方程式の解き方',
+  order: 1,
+  body: '## 考え方\n\n$ax + b = 0$',
+  status: 'draft',
+  published_at: null,
+  content_updated_at: null,
+  updated_at: '2026-12-17T01:00:00Z',
+  questions: [{ id: 1, order: 1, question: '$3x = 6$ を解け。', answer: '$x = 2$' }],
+  images: [],
+}
