@@ -7,6 +7,7 @@ api_v1 = [
     path("", include("accounts.urls")),
     path("", include("catalog.urls")),
     path("", include("topics.urls")),
+    path("", include("comments.urls")),
 ]
 
 urlpatterns = [
