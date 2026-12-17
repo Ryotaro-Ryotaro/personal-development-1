@@ -104,6 +104,8 @@ volumes:
 
 PWA の Service Worker は画面のファイル（HTML、JS、CSS、フォント）だけをキャッシュし、API の応答と図の画像はキャッシュしない。ログアウトした後や、別の人が同じ端末を使ったときに、前の人のデータが残らないようにするため。
 
+TypeScript は 6.0 系に固定する。Vite の雛形は TypeScript 7 と oxlint を入れるが、ESLint の TypeScript 対応（typescript-eslint）が 6.0 までにしか対応していないため（2026-12 時点）。typescript-eslint が 7 に対応したら上げる。型チェックは `npm run typecheck`（`tsc -b`）で行う。
+
 API の通信は axios を使わず、ブラウザ標準の fetch に薄いラッパー（api/client.ts）をかぶせる。トークンの付与と 401 時の再取得をここ 1 か所にまとめる。
 
 Markdown と数式の表示は `components/Markdown/` の 1 か所にまとめ、テーマのページと編集画面のプレビューで同じ部品を使う（プレビューと本番の表示がずれないようにする）。rehype-sanitize と rehype-katex を並べる順番と、許可するクラス名の設定で数式が消えることがあるので、実装するときに公式の説明で確かめ、危険な HTML（`<script>` や `onerror`）が消えることと、数式が表示されることの両方をテストで確認する。

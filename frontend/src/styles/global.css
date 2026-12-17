@@ -1,0 +1,7 @@
+/* グローバルな CSS はこのフォルダだけに置く。reset.css と variables.css は #21 で作る */
+body {
+  margin: 0;
+  font-family: system-ui, 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif;
+  color: #111111;
+  background: #ffffff;
+}
