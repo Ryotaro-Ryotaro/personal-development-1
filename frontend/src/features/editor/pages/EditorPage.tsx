@@ -13,12 +13,13 @@ import { TextArea } from '../../../components/TextArea/TextArea'
 import { TextField } from '../../../components/TextField/TextField'
 import { useSubjects } from '../../home/api'
 import { createTopic, deleteTopic, updateTopic, useEditorTopic } from '../api'
+import { ImagesEditor } from '../components/ImagesEditor'
 import { QuestionsEditor } from '../components/QuestionsEditor'
 import { TopicPreview } from '../components/TopicPreview'
 import { checkDraft, draftFromTopic, emptyDraft, toPayload, type TopicDraft } from '../draft'
 import styles from './EditorPage.module.css'
 
-type InputTab = 'body' | 'questions'
+type InputTab = 'body' | 'questions' | 'images'
 type MobileView = 'input' | 'preview'
 
 function EditorForm({ topic }: { topic?: EditorTopic }) {
@@ -159,22 +160,28 @@ function EditorForm({ topic }: { topic?: EditorTopic }) {
             tabs={[
               { value: 'body', label: '本文' },
               { value: 'questions', label: `確認問題（${draft.questions.length}）` },
+              { value: 'images', label: `図（${topic?.images.length ?? 0}）` },
             ]}
             value={tab}
             onChange={setTab}
           />
-          {tab === 'body' ? (
+          {tab === 'body' && (
             <TextArea
               label="本文（Markdown と数式）"
-              hint="書き方は docs/content-guide.md。見出しは ## と ###、数式は $...$ と $$...$$"
+              hint="書き方は docs/content-guide.md。見出しは ## と ###、数式は $...$ と $$...$$、図は ![説明](image:番号)"
               code
               rows={24}
               value={draft.body}
               onChange={(e) => set('body', e.target.value)}
             />
-          ) : (
+          )}
+          {tab === 'questions' && (
             <QuestionsEditor questions={draft.questions} onChange={(q) => set('questions', q)} />
           )}
+          {/* 図は編集中の内容とは別に、すぐサーバーに保存される */}
+          <div hidden={tab !== 'images'}>
+            <ImagesEditor topicId={topic?.id} initial={topic?.images ?? []} />
+          </div>
         </div>
         <div className={styles.preview}>
           <TopicPreview draft={draft} />
