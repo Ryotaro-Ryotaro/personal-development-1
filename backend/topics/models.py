@@ -17,6 +17,13 @@ class TopicQuerySet(models.QuerySet):
             return self
         return self.published()
 
+    def with_stars(self, user):
+        """スターの数（全員の合計）と、その人が付けたかを足す。誰が付けたかは返さない。"""
+        return self.annotate(
+            star_count=models.Count("stars", distinct=True),
+            starred=models.Exists(Star.objects.filter(topic=models.OuterRef("pk"), user=user)),
+        )
+
 
 class Topic(models.Model):
     """テーマ（学習ページ）。本文は Markdown + LaTeX（docs/content-guide.md）。"""
@@ -122,3 +129,28 @@ class TopicImage(models.Model):
         return self.CONTENT_TYPES.get(
             Path(self.file.name).suffix.lower(), "application/octet-stream"
         )
+
+
+class Star(models.Model):
+    """スター。誰がどのテーマに付けたかは本人にしか見せない。数は数えて全員に見せる。"""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="stars",
+        verbose_name="ユーザー",
+    )
+    topic = models.ForeignKey(
+        Topic, on_delete=models.CASCADE, related_name="stars", verbose_name="テーマ"
+    )
+    created_at = models.DateTimeField("付けた日時", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "スター"
+        verbose_name_plural = "スター"
+        constraints = [
+            models.UniqueConstraint(fields=["user", "topic"], name="unique_star_per_user_topic")
+        ]
+
+    def __str__(self) -> str:
+        return f"star {self.topic_id}"

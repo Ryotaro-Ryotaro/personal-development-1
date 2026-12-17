@@ -5,12 +5,13 @@ from django.test import override_settings
 from accounts.models import User
 from catalog.models import Field, Subject, Unit
 from core import seed_data
-from topics.models import CheckQuestion, Topic, TopicImage
+from topics.models import CheckQuestion, Star, Topic, TopicImage
 
 
 def counts():
     return [
-        m.objects.count() for m in (User, Field, Subject, Unit, Topic, CheckQuestion, TopicImage)
+        m.objects.count()
+        for m in (User, Field, Subject, Unit, Topic, CheckQuestion, TopicImage, Star)
     ]
 
 

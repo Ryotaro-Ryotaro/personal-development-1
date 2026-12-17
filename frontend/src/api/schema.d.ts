@@ -246,6 +246,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stars/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description 自分がスターを付けたテーマの一覧（標準の順は付けた新しい順、20 件ずつ）。 */
+        get: operations["stars_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/subjects/": {
         parameters: {
             query?: never;
@@ -314,6 +331,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/topics/{id}/star/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description スターを付ける（PUT）・外す（DELETE）。何度呼んでも同じ結果になる。 */
+        put: operations["topics_star_update"];
+        post?: never;
+        /** @description スターを付ける（PUT）・外す（DELETE）。何度呼んでも同じ結果になる。 */
+        delete: operations["topics_star_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/units/{id}/": {
         parameters: {
             query?: never;
@@ -321,7 +356,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description 単元と、その単元のテーマの一覧。 */
+        /** @description 単元と、その単元のテーマの一覧（標準の順は番号順）。 */
         get: operations["units_retrieve"];
         put?: never;
         post?: never;
@@ -468,6 +503,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["EditorTopicList"][];
         };
+        PaginatedTopicListItemList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["TopicListItem"][];
+        };
         PasswordResetRequestRequest: {
             /** Format: email */
             email: string;
@@ -480,6 +530,10 @@ export interface components {
             uid: string;
             token: string;
             new_password: string;
+        };
+        StarState: {
+            starred: boolean;
+            star_count: number;
         };
         /**
          * @description * `draft` - 下書き
@@ -550,11 +604,30 @@ export interface components {
             subject: components["schemas"]["SubjectRef"];
             questions: components["schemas"]["CheckQuestion"][];
             images: components["schemas"]["TopicImage"][];
+            readonly star_count: number;
+            readonly starred: boolean;
         };
         TopicImage: {
             readonly id: number;
             /** 説明 */
             alt: string;
+        };
+        /** @description スターの一覧と検索結果のテーマ。どこのテーマかが分かるよう、教科と単元を付ける。 */
+        TopicListItem: {
+            readonly id: number;
+            /** テーマ名 */
+            title: string;
+            /** 状態 */
+            status?: components["schemas"]["StatusEnum"];
+            /**
+             * 最終更新日時
+             * Format: date-time
+             */
+            content_updated_at?: string | null;
+            unit: components["schemas"]["UnitRef"];
+            subject: components["schemas"]["SubjectRef"];
+            readonly star_count: number;
+            readonly starred: boolean;
         };
         /** @description 単元のページのテーマの一覧。 */
         TopicSummary: {
@@ -573,6 +646,8 @@ export interface components {
              * Format: date-time
              */
             content_updated_at?: string | null;
+            readonly star_count: number;
+            readonly starred: boolean;
         };
         UnitDetail: {
             readonly id: number;
@@ -1032,6 +1107,30 @@ export interface operations {
             };
         };
     };
+    stars_list: {
+        parameters: {
+            query?: {
+                /** @description stars ならスターが多い順 */
+                ordering?: "stars";
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedTopicListItemList"];
+                };
+            };
+        };
+    };
     subjects_list: {
         parameters: {
             query?: {
@@ -1119,9 +1218,53 @@ export interface operations {
             };
         };
     };
-    units_retrieve: {
+    topics_star_update: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StarState"];
+                };
+            };
+        };
+    };
+    topics_star_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    units_retrieve: {
+        parameters: {
+            query?: {
+                /** @description stars ならスターが多い順 */
+                ordering?: "stars";
+            };
             header?: never;
             path: {
                 id: number;
