@@ -1,0 +1,23 @@
+.tabs {
+  display: flex;
+  gap: var(--space-3);
+  border-bottom: var(--border);
+}
+
+/* 文字の左端をそろえるため、タブの左右に余白は付けず、下線で選択中を示す */
+.tab {
+  min-height: var(--control-height);
+  padding: 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--gray-6);
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--gray-9);
+  color: var(--gray-9);
+  font-weight: 700;
+}

@@ -117,6 +117,7 @@ Markdown と数式の表示は `components/Markdown/` の 1 か所にまとめ�
 - KaTeX の CSS とフォントは npm のパッケージから読み込み、CDN を使わない（ネットワークや PWA のキャッシュの状態で数式のフォントが欠けないようにする）
 - 編集画面では、保存の前に本文と確認問題のすべての数式を `katex.renderToString(式, { throwOnError: true })` で試し、1 つでもエラーがあれば、どの式がなぜ失敗したかを出して保存を止める
 - テーマのページでは `throwOnError: false` にし、万一エラーがあっても画面全体は壊さない
+- 数式の検査（`lib/math.ts`）は、表示と同じ remark-math で数式を見つけ（unified と remark-parse を直接使う。どちらも react-markdown が使っているもの）、数式の中の全角の文字（`unicodeTextInMathMode`）もエラーにする
 - ファイル、DB、API はすべて UTF-8。DB は PostgreSQL の既定（UTF8）のまま作る
 - 日本語の文字はシステムのフォント（ヒラギノ、游ゴシック、Noto Sans JP など）を並べて指定し、Web フォントは読み込まない
 
@@ -289,6 +290,7 @@ CLAUDE.md の「デザインの基準」を CSS 変数に落としたもの。�
 
   /* 文字（行の高さも 8 の倍数に合わせる） */
   --font-sans: system-ui, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;  /* 編集画面の入力欄 */
   --text-sm: 14px;  --leading-sm: 24px;
   --text-md: 16px;  --leading-md: 32px;
   --text-lg: 20px;  --leading-lg: 32px;
@@ -298,6 +300,7 @@ CLAUDE.md の「デザインの基準」を CSS 変数に落としたもの。�
   --border: 1px solid var(--gray-2);  /* 区切り線 */
   --content-width: 720px;  /* 本文の最大幅。数式の入った長い行も読める幅 */
   --form-width: 400px;     /* ログインなどのフォームの最大幅 */
+  --wide-width: 1440px;    /* 編集画面（入力とプレビューを左右に並べる）の最大幅 */
   --control-height: 48px;  /* ボタンと入力欄の高さ（指で押しやすい大きさ） */
 }
 ```

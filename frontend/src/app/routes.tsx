@@ -2,13 +2,19 @@ import type { RouteObject } from 'react-router'
 
 import { AppLayout } from '../components/AppLayout/AppLayout'
 import { NotFound } from '../components/NotFound/NotFound'
-import { RequireAnonymous, RequireAuth } from '../features/auth/components/SessionGate'
+import {
+  RequireAnonymous,
+  RequireAuth,
+  RequireStaff,
+} from '../features/auth/components/SessionGate'
 import { InvitePage } from '../features/auth/pages/InvitePage'
 import { LoginPage } from '../features/auth/pages/LoginPage'
 import { PasswordResetConfirmPage } from '../features/auth/pages/PasswordResetConfirmPage'
 import { PasswordResetRequestPage } from '../features/auth/pages/PasswordResetRequestPage'
 import { SubjectPage } from '../features/catalog/pages/SubjectPage'
 import { UnitPage } from '../features/catalog/pages/UnitPage'
+import { EditorListPage } from '../features/editor/pages/EditorListPage'
+import { EditorPage } from '../features/editor/pages/EditorPage'
 import { HomePage } from '../features/home/pages/HomePage'
 import { SettingsPage } from '../features/settings/pages/SettingsPage'
 import { TopicPage } from '../features/topics/pages/TopicPage'
@@ -34,6 +40,14 @@ export const routes: RouteObject[] = [
           { path: '/units/:id', element: <UnitPage /> },
           { path: '/topics/:id', element: <TopicPage /> },
           { path: '/settings', element: <SettingsPage /> },
+          {
+            element: <RequireStaff />,
+            children: [
+              { path: '/editor', element: <EditorListPage /> },
+              { path: '/editor/topics/new', element: <EditorPage />, handle: { wide: true } },
+              { path: '/editor/topics/:id', element: <EditorPage />, handle: { wide: true } },
+            ],
+          },
           { path: '*', element: <NotFound /> },
         ],
       },

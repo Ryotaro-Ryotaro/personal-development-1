@@ -1,0 +1,14 @@
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* テーマのページの h1 と同じ見た目（編集画面の h1 と重ならないよう、見出しにはしない） */
+.title {
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border);
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 700;
+}
