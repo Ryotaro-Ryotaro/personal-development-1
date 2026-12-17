@@ -27,7 +27,7 @@ cd backend
 cp .env.example .env          # DJANGO_SECRET_KEY は長いランダムな文字列に変える
 uv sync                       # 依存ライブラリを入れる（.venv が作られる）
 uv run python manage.py migrate
-uv run python manage.py seed  # 開発用のダミーデータ（#19 で作る）
+uv run python manage.py seed  # 開発用のダミーデータ
 uv run python manage.py runserver   # http://localhost:8000
 
 # フロントエンド（別のターミナルで）
@@ -35,6 +35,13 @@ cd frontend
 npm install
 npm run dev                   # http://localhost:5173
 ```
+
+`seed` は開発用のダミーデータ（自作の文章）を入れる。何度実行しても同じ状態になり、本番（DEBUG=False）では動かない。入るアカウントは次のとおり（パスワードはどれも `tangen-dev-pass`）。
+
+| メールアドレス | 種類 |
+| :---- | :---- |
+| admin@example.com | 管理者（管理画面と編集画面を使える） |
+| taro@example.com、hanako@example.com | 一般ユーザー |
 
 `DJANGO_SECRET_KEY` は次のコマンドで作れる。
 
