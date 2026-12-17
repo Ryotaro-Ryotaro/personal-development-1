@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/editor/images/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description 図を消す（ファイルも消える）。 */
+        delete: operations["editor_images_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/editor/topics/": {
         parameters: {
             query?: never;
@@ -138,6 +155,23 @@ export interface paths {
         post?: never;
         /** @description テーマの取得・保存・削除。確認問題はまとめて送り、まとめて置き換える。 */
         delete: operations["editor_topics_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/editor/topics/{id}/images/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description テーマに図をアップロードする。保存済みのテーマにだけ付けられる。 */
+        post: operations["editor_topics_images_create"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -393,6 +427,12 @@ export interface components {
             /** 分野名 */
             name: string;
         };
+        /** @description 図のアップロード。PNG、JPEG、WebP の 1 枚 5MB まで。SVG は受け付けない。 */
+        ImageUploadRequest: {
+            /** Format: binary */
+            file: string;
+            alt: string;
+        };
         LoginRequest: {
             /** Format: email */
             email: string;
@@ -567,6 +607,13 @@ export interface components {
             order?: number;
             topic_count: number;
         };
+        UploadedImage: {
+            readonly id: number;
+            /** 説明 */
+            alt: string;
+            /** @description 本文に貼る文字列。 */
+            readonly markdown: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -710,6 +757,26 @@ export interface operations {
             };
         };
     };
+    editor_images_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     editor_topics_list: {
         parameters: {
             query?: {
@@ -825,6 +892,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    editor_topics_images_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ImageUploadRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadedImage"];
+                };
             };
         };
     };

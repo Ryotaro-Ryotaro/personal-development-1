@@ -12,4 +12,10 @@ urlpatterns = [
         editor.EditorTopicDetailView.as_view(),
         name="editor-topic-detail",
     ),
+    path(
+        "editor/topics/<int:pk>/images/",
+        editor.EditorImageUploadView.as_view(),
+        name="editor-image-upload",
+    ),
+    path("editor/images/<int:pk>/", editor.EditorImageDetailView.as_view(), name="editor-image"),
 ]
