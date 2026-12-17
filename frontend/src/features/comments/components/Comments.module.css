@@ -1,0 +1,88 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: var(--border);
+}
+
+.heading {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+}
+
+.count {
+  color: var(--gray-6);
+  font-weight: 400;
+}
+
+.note {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--gray-6);
+}
+
+.threads,
+.replies {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thread {
+  padding: var(--space-2) 0;
+  border-bottom: var(--border);
+}
+
+/* 返信は 1 段だけ。細い線で、どのコメントへの返信かを示す */
+.replies {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--gray-2);
+}
+
+.comment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--gray-6);
+}
+
+.author {
+  font-weight: 700;
+  color: var(--gray-9);
+}
+
+/* 利用者が書いた文章なので、テキストのまま出す。改行はそのまま */
+.body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.deleted {
+  color: var(--gray-4);
+}
+
+.actions,
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}

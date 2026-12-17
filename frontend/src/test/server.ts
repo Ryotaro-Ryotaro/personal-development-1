@@ -168,6 +168,7 @@ export const browseApi = {
   'GET /subjects/11/': () => ({ body: testSubjectDetail }),
   'GET /units/101/': () => ({ body: testUnit }),
   'GET /topics/1000/': () => ({ body: testTopic }),
+  'GET /topics/1000/comments/': () => ({ body: [] }),
 }
 
 export const testEditorTopic = {
@@ -200,5 +201,20 @@ export function topicListPage(titles: string[], extra: { next?: string | null } 
       star_count: i,
       starred: true,
     })),
+  }
+}
+
+export function testComment(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 1,
+    author_name: 'はなこ',
+    body: 'ここ誤植では？',
+    is_deleted: false,
+    created_at: '2026-12-15T01:02:00Z',
+    edited_at: null,
+    is_mine: false,
+    can_delete: false,
+    replies: [],
+    ...overrides,
   }
 }
