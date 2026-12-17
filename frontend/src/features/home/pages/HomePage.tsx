@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { LoadState } from '../../../components/LoadState/LoadState'
 import { VisuallyHidden } from '../../../components/VisuallyHidden/VisuallyHidden'
 import { useSubjects, type SubjectFilter } from '../api'
+import { NewsBoard } from '../components/NewsBoard'
 import { SearchBox } from '../components/SearchBox'
 import { SubjectFilters } from '../components/SubjectFilters'
 import { SubjectList } from '../components/SubjectList'
@@ -25,7 +26,7 @@ export function HomePage() {
     <div className={styles.page}>
       <VisuallyHidden as="h1">ホーム</VisuallyHidden>
       <SearchBox />
-      {/* 新着の掲示板は #37 でここに出す */}
+      <NewsBoard />
       <section className={styles.subjects} aria-label="教科">
         <SubjectFilters value={filter} onChange={changeFilter} />
         {subjects.data ? (

@@ -109,6 +109,7 @@ export const testSubjects = [
 export const homeApi = {
   'GET /fields/': () => ({ body: testFields }),
   'GET /subjects/': () => ({ body: testSubjects }),
+  'GET /home/news/': () => ({ body: [] }),
 }
 
 export const testSubjectDetail = {

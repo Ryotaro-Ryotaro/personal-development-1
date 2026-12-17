@@ -1,0 +1,58 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.heading {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 700;
+  color: var(--gray-6);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+/* 「新規」「更新」の印。色は使わず、太さと線で区別する */
+.kind {
+  flex-shrink: 0;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--gray-6);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-decoration: none;
+  color: var(--gray-9);
+}
+
+.link:hover .title {
+  text-decoration: underline;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.place,
+.empty {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--gray-6);
+}

@@ -212,6 +212,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/home/news/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description 新着の掲示板。呼ぶと「前回ホームを見た時刻」が今になる。 */
+        get: operations["home_news_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/": {
         parameters: {
             query?: never;
@@ -550,6 +567,12 @@ export interface components {
             file: string;
             alt: string;
         };
+        /**
+         * @description * `new` - 新規
+         *     * `updated` - 更新
+         * @enum {string}
+         */
+        KindEnum: "new" | "updated";
         LoginRequest: {
             /** Format: email */
             email: string;
@@ -569,6 +592,19 @@ export interface components {
              * @description 管理画面と編集画面を使えて、コメントの知らせを受け取る
              */
             readonly is_staff: boolean;
+        };
+        NewsItem: {
+            kind: components["schemas"]["KindEnum"];
+            /** Format: date-time */
+            date: string;
+            topic: components["schemas"]["NewsTopic"];
+        };
+        NewsTopic: {
+            readonly id: number;
+            /** テーマ名 */
+            title: string;
+            unit: components["schemas"]["UnitRef"];
+            subject: components["schemas"]["SubjectRef"];
         };
         PaginatedEditorTopicListList: {
             /** @example 123 */
@@ -1166,6 +1202,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Field"][];
+                };
+            };
+        };
+    };
+    home_news_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsItem"][];
                 };
             };
         };

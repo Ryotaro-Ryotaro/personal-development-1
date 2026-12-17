@@ -207,3 +207,21 @@ class TopicListItemSerializer(serializers.ModelSerializer):
             "star_count",
             "starred",
         )
+
+
+# ---- 新着 ----
+
+
+class NewsTopicSerializer(serializers.ModelSerializer):
+    unit = UnitRefSerializer()
+    subject = SubjectRefSerializer(source="unit.subject")
+
+    class Meta:
+        model = Topic
+        fields = ("id", "title", "unit", "subject")
+
+
+class NewsItemSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=[("new", "新規"), ("updated", "更新")])
+    date = serializers.DateTimeField()
+    topic = NewsTopicSerializer()
