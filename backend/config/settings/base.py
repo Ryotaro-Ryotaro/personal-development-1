@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     # このアプリ
     "core",
     "accounts",
+    "catalog",
 ]
 
 MIDDLEWARE = [
