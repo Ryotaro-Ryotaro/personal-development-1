@@ -1,14 +1,17 @@
 from datetime import timedelta
+from io import BytesIO
 
 from django.conf import settings
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
+from PIL import Image, ImageDraw
 
 from accounts.models import User
 from catalog.models import Field, Subject, Unit
 from core import seed_data
-from topics.models import CheckQuestion, Topic
+from topics.models import CheckQuestion, Topic, TopicImage
 
 
 class Command(BaseCommand):
@@ -89,8 +92,39 @@ class Command(BaseCommand):
                 topic.order = order
                 topic.body = body
                 topic.save(update_fields=["order", "body", "updated_at"])
+            self.seed_images(topic)
             topic.questions.all().delete()
             CheckQuestion.objects.bulk_create(
                 CheckQuestion(topic=topic, order=i, question=q, answer=a)
                 for i, (q, a) in enumerate(questions, start=1)
             )
+
+    def seed_images(self, topic: Topic) -> None:
+        """図を作り直し、本文の image:図1 のような仮の名前を、図の番号に置き換える。"""
+        images = seed_data.IMAGES.get(topic.title, [])
+        if not images:
+            return
+        for old in topic.images.all():
+            old.delete()
+        for placeholder, alt in images:
+            image = TopicImage(topic=topic, alt=alt)
+            image.file.save("seed.png", ContentFile(draw_graph()), save=True)
+            topic.body = topic.body.replace(f"image:{placeholder}", f"image:{image.pk}")
+        topic.save(update_fields=["body", "updated_at"])
+
+
+def draw_graph() -> bytes:
+    """白黒の簡単なグラフ（y = 2x + 4 と x 軸）を描いた PNG。"""
+    width, height = 480, 320
+    image = Image.new("RGB", (width, height), "white")
+    draw = ImageDraw.Draw(image)
+    ox, oy, scale = 320, 240, 40
+    draw.line([(16, oy), (width - 16, oy)], fill="#9e9e9e", width=2)  # x 軸
+    draw.line([(ox, 16), (ox, height - 16)], fill="#9e9e9e", width=2)  # y 軸
+    points = [(ox + x * scale, oy - (2 * x + 4) * scale) for x in (-7, 1)]
+    draw.line(points, fill="#111111", width=4)
+    cx, cy = ox - 2 * scale, oy
+    draw.ellipse([(cx - 8, cy - 8), (cx + 8, cy + 8)], fill="#111111")  # 交点 (-2, 0)
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()

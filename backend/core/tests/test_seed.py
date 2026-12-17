@@ -5,11 +5,13 @@ from django.test import override_settings
 from accounts.models import User
 from catalog.models import Field, Subject, Unit
 from core import seed_data
-from topics.models import CheckQuestion, Topic
+from topics.models import CheckQuestion, Topic, TopicImage
 
 
 def counts():
-    return [m.objects.count() for m in (User, Field, Subject, Unit, Topic, CheckQuestion)]
+    return [
+        m.objects.count() for m in (User, Field, Subject, Unit, Topic, CheckQuestion, TopicImage)
+    ]
 
 
 @pytest.mark.django_db
@@ -22,6 +24,9 @@ def test_seed_is_idempotent():
     assert counts() == first
     assert Topic.objects.filter(status=Topic.Status.DRAFT).exists()
     assert Topic.objects.published().exists()
+    image = TopicImage.objects.get()
+    assert f"image:{image.pk}" in image.topic.body
+    assert "image:図1" not in image.topic.body
     admin = User.objects.get(email="admin@example.com")
     assert admin.is_staff and admin.check_password(seed_data.SEED_PASSWORD)
 

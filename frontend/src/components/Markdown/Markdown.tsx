@@ -2,6 +2,7 @@ import 'katex/dist/katex.min.css'
 
 import ReactMarkdown, { type Components } from 'react-markdown'
 
+import { AuthImage } from '../AuthImage/AuthImage'
 import styles from './Markdown.module.css'
 import { imageIdFrom, rehypePlugins, remarkPlugins, urlTransform } from './markdownConfig'
 
@@ -10,11 +11,7 @@ const components: Components = {
     const id = imageIdFrom(typeof src === 'string' ? src : undefined)
     // 図はアップロードした画像（image:番号）だけを出す。外のサイトの画像は読み込まない
     if (id === null) return <span>{alt}</span>
-    return (
-      <span className={styles.figure} role="img" aria-label={alt}>
-        図: {alt}
-      </span>
-    )
+    return <AuthImage id={id} alt={alt ?? ''} />
   },
 }
 
