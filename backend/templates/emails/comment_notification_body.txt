@@ -1,0 +1,7 @@
+{% autoescape off %}「{{ topic.title }}」に{% if is_reply %}返信{% else %}コメント{% endif %}が付きました。
+
+書いた人: {{ author_name }}
+
+{{ excerpt }}
+
+ページ: {{ url }}{% endautoescape %}
