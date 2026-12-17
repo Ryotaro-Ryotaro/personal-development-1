@@ -1,16 +1,17 @@
-# レジュモン 詳細設計（開発環境と構成）
+# tangen（仮称） 詳細設計（開発環境と構成）
 
-最終更新: 2026-12-13。アプリを「どう作るか」（ツールとバージョン、Docker、ライブラリ、フォルダ構成、命名規則、開発前に決めること）をまとめる。何を作るかは `CLAUDE.md` と `docs/requirements.md`、Claude API まわりは `docs/ai.md` を参照。バージョンは 2026 年 12 月時点の公式情報で確認した。
+最終更新: 2026-12-17。アプリを「どう作るか」（ツールとバージョン、Docker、ライブラリ、フォルダ構成、命名規則、デザインの基準、開発前に決めること）をまとめる。何を作るかは `CLAUDE.md` と `docs/requirements.md`、学習ページの本文の書き方は `docs/content-guide.md` を参照。バージョンは 2026 年 12 月時点の公式情報で確認した。
 
-2026-12-11 にテーマを「課題管理とノート共有（電電ポータル）」から「問題データベース（レジュモン）」に変えた。開発環境（言語、バージョン、Docker、命名規則、フォルダの分け方の考え方）は変えず、ライブラリ、フォルダの中身、決めておくことをテーマに合わせて直した。
+2026-12-17 にテーマを「AI が問題を作る問題データベース（レジュモン）」から「単元別の学習ページ集」に一新した（decisions/0008）。開発環境（言語、バージョン、Docker、命名規則、フォルダの分け方の考え方）は変えず、ライブラリ、フォルダの中身、決めておくことを新しいテーマに合わせて書き直した。Claude API、PDF のアップロード、定期ジョブに関するものはすべて消した。
 
 ## 結論
 
 - Docker は PostgreSQL と Mailpit だけに使い、Django と React は PC 上で直接動かす。
 - Python 3.13 + Django 5.2 LTS、Node.js 24 LTS、PostgreSQL 17 で固定する。Python のパッケージ管理は uv、フロントは npm。
-- 新しく Claude API（公式 Python SDK `anthropic`）、数式の KaTeX、PWA を使う。どれも入れる前に開発者の了承を取る（CLAUDE.md の方針）。
+- スタイルは CSS Modules。コンポーネントごとに `.tsx` と `.module.css` を分ける。
+- 新しく使うのは、Markdown と数式の表示（react-markdown、KaTeX）、アイコン（Material Symbols）、PWA。どれも入れる前に開発者の了承を取る（CLAUDE.md の方針）。
+- アプリから外部の有料 API は呼ばない。費用は公開先の無料枠だけで済ませる。
 - フォルダは「バックは Django アプリ単位、フロントは機能（feature）単位」で分ける。
-- 開発前に決めておくべき項目は 21 個。そのうち、あとから変えにくい 6 個（ログイン方式、時刻の扱い、API の形など）は週 1 の前に確定させる。
 
 ## 1. 使うツール
 
@@ -27,9 +28,7 @@
 | VS Code        | 最新         | エディタ。拡張機能は下に記載                                                                                                       |
 | Claude Code    | 最新         | 開発の相棒。リポジトリ直下の CLAUDE.md を読んで動く                                                                                |
 
-VS Code の拡張機能: Python、Pylance、Ruff、ESLint、Prettier、Docker、GitLens（任意）、EditorConfig。
-
-**アカウント:** Claude API を使うために、Anthropic Console（platform.claude.com）のアカウントと API キーが必要（週 5 まで）。キーは `backend/.env` の `ANTHROPIC_API_KEY` に入れ、コミットしない。Console で月の利用上限も設定する（#18）。
+VS Code の拡張機能: Python、Pylance、Ruff、ESLint、Prettier、Docker、GitLens（任意）、EditorConfig、CSS Modules（任意。`styles.xxx` の補完が効く）。
 
 ### 1-2. Docker の使い方
 
@@ -38,7 +37,7 @@ Docker で動かすのは「自分で書かないサーバー」だけにする�
 | サービス      | 動かし方                                   | 理由                                                                                             |
 | :------------ | :----------------------------------------- | :----------------------------------------------------------------------------------------------- |
 | PostgreSQL 17 | Docker                                     | インストール不要で、本番と同じ DB で開発できる。消して作り直すのもコマンド 1 つ                  |
-| Mailpit       | Docker                                     | Django が送ったメールを、ブラウザ（http://localhost:8025）で確認できる。本物のメールは送られない |
+| Mailpit       | Docker                                     | Django が送ったメール（招待、パスワード再設定、コメントの知らせ）を、ブラウザ（http://localhost:8025）で確認できる。本物のメールは送られない |
 | Django        | PC 上（uv run python manage.py runserver） | エラーの原因が Docker の設定かコードかで迷わない。デバッグや補完がそのまま効く                   |
 | React（Vite） | PC 上（npm run dev）                       | 同上。ファイル保存時の自動更新も速い                                                             |
 
@@ -49,9 +48,9 @@ services:
   db:
     image: postgres:17
     environment:
-      POSTGRES_DB: rejumon
-      POSTGRES_USER: rejumon
-      POSTGRES_PASSWORD: rejumon
+      POSTGRES_DB: tangen
+      POSTGRES_USER: tangen
+      POSTGRES_PASSWORD: tangen
     ports: ["5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
   mailpit:
@@ -63,7 +62,7 @@ volumes:
 
 開発中、フロント（localhost:5173）からの /api へのリクエストは Vite のプロキシで Django（localhost:8000）に転送する。こうするとブラウザから見て同じ場所への通信になり、Cookie や CORS で悩まずに済む。
 
-開発中の PDF は `backend/media/` に保存する（.gitignore 済み）。本番は Cloudflare R2 などに保存する（#21）。
+開発中の図の画像は `backend/media/` に保存する（.gitignore 済み）。本番は Cloudflare R2 などに保存する（#15）。
 
 ### 1-3. バックエンドのライブラリ
 
@@ -73,21 +72,19 @@ volumes:
 | :--------------------------------- | :------------------------------------------------------------------------- | :--------- | :--- |
 | Django 5.2（LTS）                  | 本体。2028 年 4 月までセキュリティ修正が出る                               | 週 1       |      |
 | djangorestframework                | REST API                                                                   | 週 1       |      |
-| django-environ                     | .env から設定を読む（SECRET_KEY、DB の接続先、API キー、予算など）         | 週 1       |      |
+| django-environ                     | .env から設定を読む（SECRET_KEY、DB の接続先、メールの設定など）           | 週 1       |      |
 | psycopg（binary）                  | PostgreSQL への接続                                                        | 週 1       |      |
 | django-cors-headers                | 本番でフロントとドメインが分かれたときの CORS 設定                         | 週 1       |      |
 | drf-spectacular                    | API ドキュメント（OpenAPI）の自動生成                                      | 週 1       |      |
 | pytest、pytest-django、factory-boy | テストとテストデータ作成                                                   | 週 1       |      |
 | Ruff                               | Lint と整形                                                                | 週 1       |      |
 | djangorestframework-simplejwt      | JWT 認証                                                                   | 週 2       |      |
-| pypdf                              | アップロードされた PDF のページ数の確認と、壊れた・暗号化された PDF の検出 | 週 4       | 要   |
-| anthropic                          | Claude API の公式 SDK（Batch、構造化出力）。Pydantic も一緒に入る          | 週 5       | 要   |
-| django-filter                      | 検索 API の絞り込み                                                        | 週 8       |      |
+| Pillow                             | 図の画像の検査（本当に画像か、大きさ）。Django の ImageField に必要        | 週 6       | 要   |
 | django.contrib.postgres（標準）    | pg_trgm による日本語の部分一致検索（追加のインストールは不要）             | 週 8       |      |
-| django-storages（S3）              | 本番の PDF 保存先（Cloudflare R2）。開発中は PC のフォルダに保存           | 週 12      |      |
-| django-anymail                     | 本番のメール送信を Resend などの HTTP API で行う                           | 週 12      |      |
+| django-storages（S3）              | 本番の画像の保存先（Cloudflare R2）。開発中は PC のフォルダに保存          | 週 11      |      |
+| django-anymail                     | 本番のメール送信を Resend などの HTTP API で行う場合だけ（Gmail の SMTP なら不要） | 週 11      |      |
 
-定期ジョブ（問題の作成）は Celery などの仕組みを入れず、management コマンドを GitHub Actions から 4 時間おきに動かす（`docs/ai.md` の 8 章）。開発中は本物の Claude API を呼ばず、偽物のクライアントで動かす（`docs/ai.md` の 9 章）。
+定期ジョブや Celery などの裏の処理は使わない。メールはリクエストの中で、保存が確定してから送る（`transaction.on_commit`）。
 
 ### 1-4. フロントエンドのライブラリ
 
@@ -97,20 +94,29 @@ volumes:
 | React Router                              | 画面の切り替え（URL と画面の対応）                                                 | 週 1       |      |
 | Vitest、Testing Library                   | テスト                                                                             | 週 1       |      |
 | ESLint、Prettier                          | Lint と整形                                                                        | 週 1       |      |
-| TanStack Query                            | API データの取得・キャッシュ・再取得                                               | 週 2       |      |
+| TanStack Query                            | API データの取得・キャッシュ・再取得（新着の掲示板の結果を覚えておくのにも使う）   | 週 2       |      |
 | React Hook Form、Zod、@hookform/resolvers | フォームと入力チェック                                                             | 週 2       |      |
 | openapi-typescript                        | Django の OpenAPI から TypeScript の型を自動生成する。API とフロントの型ずれを防ぐ | 週 2       |      |
-| react-markdown、rehype-sanitize           | 問題文・解答・解説の Markdown 表示。sanitize で危険な HTML を除去する              | 週 8       |      |
-| katex、remark-math、rehype-katex          | 数式（LaTeX）の表示                                                                | 週 8       | 要   |
-| vite-plugin-pwa                           | PWA（ホーム画面への追加、マニフェスト、Service Worker）                            | 週 11      | 要   |
+| material-symbols                          | Material Symbols のアイコンフォントを自分のサーバーから配信する（Google の CDN に頼らず、PWA でオフラインでも表示できる）。入れるときに公式の配布方法を確認する | 週 5       | 要   |
+| react-markdown、remark-gfm、rehype-sanitize | 本文と確認問題の Markdown 表示。gfm で表、sanitize で危険な HTML を除去する       | 週 6       | 要   |
+| katex、remark-math、rehype-katex          | 数式（LaTeX）の表示と、編集画面での数式のエラーの検出                              | 週 6       | 要   |
+| vite-plugin-pwa                           | PWA（ホーム画面への追加、マニフェスト、Service Worker）                            | 週 10      | 要   |
 
 API の通信は axios を使わず、ブラウザ標準の fetch に薄いラッパー（api/client.ts）をかぶせる。トークンの付与と 401 時の再取得をここ 1 か所にまとめる。
 
-Markdown と数式の表示は `components/Markdown/` の 1 か所にまとめる。AI が作った文章を表示するので、HTML は必ず sanitize する。rehype-sanitize と rehype-katex を並べる順番と、許可するクラス名の設定で数式が消えることがあるので、実装するときに公式の説明で確かめ、危険な HTML（`<script>` や `onerror`）が消えることをテストで確認する。
+Markdown と数式の表示は `components/Markdown/` の 1 か所にまとめ、テーマのページと編集画面のプレビューで同じ部品を使う（プレビューと本番の表示がずれないようにする）。rehype-sanitize と rehype-katex を並べる順番と、許可するクラス名の設定で数式が消えることがあるので、実装するときに公式の説明で確かめ、危険な HTML（`<script>` や `onerror`）が消えることと、数式が表示されることの両方をテストで確認する。
+
+**数式を文字化けさせないための決まり**
+
+- KaTeX の CSS とフォントは npm のパッケージから読み込み、CDN を使わない（ネットワークや PWA のキャッシュの状態で数式のフォントが欠けないようにする）
+- 編集画面では、保存の前に本文と確認問題のすべての数式を `katex.renderToString(式, { throwOnError: true })` で試し、1 つでもエラーがあれば、どの式がなぜ失敗したかを出して保存を止める
+- テーマのページでは `throwOnError: false` にし、万一エラーがあっても画面全体は壊さない
+- ファイル、DB、API はすべて UTF-8。DB は PostgreSQL の既定（UTF8）のまま作る
+- 日本語の文字はシステムのフォント（ヒラギノ、游ゴシック、Noto Sans JP など）を並べて指定し、Web フォントは読み込まない
 
 ## 2. フォルダ構成
 
-バックエンドは Django の「アプリ」単位、フロントエンドは「機能（feature）」単位で分ける。どちらも「授業・資料・問題・小テスト」の同じ区切りになるので、どこに何があるか迷わない。
+バックエンドは Django の「アプリ」単位、フロントエンドは「機能（feature）」単位で分ける。
 
 ### 2-1. 全体
 
@@ -121,13 +127,12 @@ personal-development-1/
 ├── docs/
 │   ├── designs.md           開発環境と構成（このファイル）
 │   ├── requirements.md      要件・機能設計（機能、画面、データ、API、権限、ロードマップ）
-│   ├── ai.md                Claude API 連携（作成の流れ、プロンプト、使用量と予算）
+│   ├── content-guide.md     学習ページの本文の書き方と、PDF からページを作る手順
 │   ├── setup.md             開発環境の作り方（週 1 で作成）
 │   └── decisions/           設計で迷って決めたことの記録（1 件 1 ファイル）
 ├── .github/
 │   ├── workflows/
-│   │   ├── ci.yml           PR ごとにテストと Lint
-│   │   └── generation.yml   問題作成の定期ジョブ（4 時間おき）
+│   │   └── ci.yml           PR ごとにテストと Lint
 │   ├── ISSUE_TEMPLATE/
 │   └── pull_request_template.md
 ├── compose.yaml             PostgreSQL と Mailpit
@@ -144,49 +149,34 @@ backend/
 ├── config/                  プロジェクト全体の設定
 │   ├── settings/
 │   │   ├── base.py          共通設定
-│   │   ├── local.py         開発用（DEBUG=True、Mailpit、ファイルは PC に保存）
-│   │   └── production.py    本番用（DEBUG=False、R2、Resend）
+│   │   ├── local.py         開発用（DEBUG=True、Mailpit、画像は PC に保存）
+│   │   └── production.py    本番用（DEBUG=False、R2、本番のメール）
 │   ├── urls.py              /api/v1/ 以下を各アプリに振り分け
 │   ├── asgi.py
 │   └── wsgi.py
 ├── core/                    複数アプリで使う共通部品
 │   ├── pagination.py
-│   ├── permissions.py       IsAdmin、IsOwner、IsCreatorOrAdmin
-│   ├── text.py              表記ゆれの正規化（全角英数→半角など）
+│   ├── permissions.py       IsAdmin、IsAuthorOrAdmin など
 │   └── emails.py            メール送信の共通処理
-├── accounts/                ユーザー・招待制の登録・認証
-│   ├── models.py            User、AllowedEmail
+├── accounts/                ユーザー・招待・認証・アカウントの削除
+│   ├── models.py            User
 │   ├── serializers.py
-│   ├── views.py             登録、ログイン、パスワード再設定、me
-│   ├── services.py          アカウントの削除（資料の削除と依頼の取り消しを含む）
+│   ├── views.py             ログイン、招待の受け付け、パスワード再設定、me、削除
+│   ├── services.py          招待メールの送信、アカウントの削除（スターとコメントの後始末を含む）
 │   ├── urls.py
-│   ├── admin.py             管理画面からの削除も services.py を通す
+│   ├── admin.py             「招待メールを送る」操作。管理画面からの削除も services.py を通す
 │   ├── tests/
 │   └── migrations/
-├── courses/                 授業・単元（構成は accounts と同じ）。admin.py に単元の承認・統合
-├── materials/               資料 PDF（アップロード、検査、配信、削除）
-│   ├── validators.py        中身が PDF か、サイズとページ数の上限、同じファイルがないか
-│   └── services.py          資料の削除（依頼の取り消し → 行とファイルの削除）
-├── problems/                問題・キーワード・誤り報告・検索・類題
-├── generation/              Claude API による作成と、使用量・予算
-│   ├── models.py            GenerationRequest、ApiUsage、MonthlyUsage
-│   ├── ai/
-│   │   ├── client.py        Anthropic クライアントを作る唯一の場所（AI_BACKEND で本物と偽物を切り替える）
-│   │   ├── fake.py          開発中とテストで使う偽物のクライアント（ai.md の 9 章）
-│   │   ├── prompts.py       指示文
-│   │   ├── schemas.py       出力の JSON スキーマと Pydantic のモデル
-│   │   ├── pricing.py       トークン数から概算金額を計算
-│   │   └── budget.py        予算のチェック
-│   ├── services.py          依頼の作成、Batch の送信、結果の取り込み
-│   └── management/commands/
-│       └── run_generation.py   定期ジョブ（取り込み → 送信 → 通知）
-├── quizzes/                 小テストの出題、解答記録（Attempt）、復習リスト
-├── notifications/           通知（アプリ内 + メール）
-├── plans/                   勉強計画エージェント（第 2 段階）
+├── catalog/                 分野・教科・単元（Field、Subject、Unit）。作成と編集は管理画面
+├── topics/                  テーマ・確認問題・図・スター・検索・新着
+│   ├── models.py            Topic、CheckQuestion、TopicImage、Star
+│   ├── services.py          テーマの保存（最終更新日時の判定）、新着の計算
+│   ├── search.py            pg_trgm を使った検索
+│   └── views/               閲覧用と編集用（管理者）を分ける
+├── comments/                コメントと返信、管理者へのメール
 ├── templates/emails/        メール本文のテンプレート
-├── scripts/                 プロンプトを試す使い捨てのスクリプト（本番では使わない）
-├── media/                   開発中の PDF の保存先（コミットしない）
-├── conftest.py              pytest の共通設定（Claude API のモックもここ）
+├── media/                   開発中の画像の保存先（コミットしない）
+├── conftest.py              pytest の共通設定
 ├── manage.py
 ├── pyproject.toml           依存ライブラリと Ruff・pytest の設定
 ├── uv.lock
@@ -211,28 +201,30 @@ frontend/
 │   │   ├── auth/
 │   │   │   ├── api.ts       この機能の API 呼び出し
 │   │   │   ├── hooks.ts     useLogin など
-│   │   │   ├── components/  この機能だけで使う部品
-│   │   │   └── pages/       LoginPage.tsx、SignupPage.tsx など
-│   │   ├── home/
-│   │   ├── courses/
-│   │   ├── materials/       アップロード、PDF 表示、作成状況
-│   │   ├── problems/        検索、詳細、編集、類題、誤り報告
-│   │   ├── quizzes/         小テスト、復習リスト
-│   │   ├── notifications/
-│   │   ├── account/         マイページ、使用量
-│   │   └── print/           印刷用の画面
+│   │   │   ├── components/  この機能だけで使う部品（部品ごとに .tsx と .module.css）
+│   │   │   └── pages/       LoginPage.tsx、InvitePage.tsx など
+│   │   ├── home/            検索欄、新着の掲示板、教科の一覧と絞り込み
+│   │   ├── catalog/         教科のページ、単元のページ
+│   │   ├── topics/          テーマのページ、確認問題、スター
+│   │   ├── search/          検索結果
+│   │   ├── stars/           スターの一覧
+│   │   ├── comments/        コメントと返信
+│   │   ├── editor/          管理者の編集画面（プレビュー、数式のチェック、図のアップロード）
+│   │   └── settings/        表示名、パスワード、アカウントの削除
 │   ├── components/          全体で使う部品
 │   │   ├── Button/
 │   │   │   ├── Button.tsx
 │   │   │   └── Button.module.css
 │   │   ├── Header/
+│   │   ├── Breadcrumbs/     パンくず
+│   │   ├── Icon/            Material Symbols を出す部品
+│   │   ├── SortToggle/      標準の順／スターが多い順
 │   │   ├── Markdown/        Markdown + KaTeX の表示（sanitize もここ）
-│   │   └── PdfViewer/       Blob の URL で PDF を表示
+│   │   └── AuthImage/       トークン付きで画像を取り、Blob の URL で表示
 │   ├── styles/
 │   │   ├── reset.css
-│   │   ├── variables.css    色・余白・文字サイズの CSS 変数
-│   │   ├── global.css
-│   │   └── print.css        印刷用（@media print）
+│   │   ├── variables.css    グレーの段階・余白・文字サイズの CSS 変数（3 章）
+│   │   └── global.css
 │   ├── lib/                 日付の整形などの小さな関数
 │   └── test/setup.ts
 ├── index.html
@@ -248,51 +240,92 @@ frontend/
 
 | 対象 | ルール | 例 |
 | :---- | :---- | :---- |
-| Django アプリ名 | 英小文字。原則は複数形（generation のように複数形が不自然なものはそのまま） | courses、problems、generation |
-| モデル名 | 単数形の PascalCase | Course、GenerationRequest |
-| Python の変数・関数・フィールド | snake_case | review_on、run_generation |
-| 選択肢の値（choices） | 英小文字の snake_case。画面の表示名は日本語 | basic（基礎）、from_material |
-| API の URL | 英小文字の複数形、単語はハイフン | /api/v1/problems/、/api/v1/generation-requests/ |
-| API の JSON のキー | snake_case のまま（フロントでも変換しない） | {"source_pages": [3, 4]} |
-| React コンポーネント | PascalCase。ファイル名も同じ | ProblemCard.tsx |
-| ページ | 末尾に Page | ProblemDetailPage.tsx |
-| フック | use から始める camelCase | useProblems |
-| CSS Modules | コンポーネント名.module.css、クラス名は camelCase | Button.module.css の .primaryButton |
-| 環境変数 | 英大文字の snake_case。Claude 関係は CLAUDE_ か AI_ で始める | AI_MONTHLY_BUDGET_JPY |
-| ブランチ | 種類/内容 | feature/problem-search、fix/login-error |
-| コミット | Conventional Commits、本文は日本語でよい | feat: 問題の検索画面を追加 |
+| Django アプリ名 | 英小文字。原則は複数形（catalog のように複数形が不自然なものはそのまま） | accounts、topics、catalog |
+| モデル名 | 単数形の PascalCase | Subject、CheckQuestion |
+| Python の変数・関数・フィールド | snake_case | content_updated_at、delete_account |
+| 選択肢の値（choices） | 英小文字の snake_case。画面の表示名は日本語 | draft（下書き）、full_year（通年） |
+| API の URL | 英小文字の複数形、単語はハイフン | /api/v1/topics/、/api/v1/topic-images/ |
+| API の JSON のキー | snake_case のまま（フロントでも変換しない） | {"star_count": 3} |
+| React コンポーネント | PascalCase。ファイル名も同じ | TopicCard.tsx |
+| ページ | 末尾に Page | TopicPage.tsx |
+| フック | use から始める camelCase | useTopic |
+| CSS Modules | `コンポーネント名.module.css` を同じフォルダに置き、`import styles from './Button.module.css'` で読む。クラス名は camelCase で、`className={styles.primaryButton}` と書く。素のクラス名の文字列（`className="button"`）は書かない | Button.module.css の .primaryButton |
+| 環境変数 | 英大文字の snake_case | EMAIL_HOST、FRONTEND_URL |
+| ブランチ | 種類/内容 | feature/topic-search、fix/login-error |
+| コミット | Conventional Commits、本文は日本語でよい | feat: テーマの検索画面を追加 |
 
-## 3. 開発前に決めておくこと
+CSS Modules はビルドのときにクラス名を「`Button_primaryButton__a1b2c`」のような一意の名前に変えるので、別のコンポーネントで同じ `.title` を使っても被らない。グローバルに効かせるのは `src/styles/` の 3 ファイルだけにする。
 
-「週 1 の前」の項目は、あとから変えるとデータベースや大量のコードを作り直すことになるもの。残りは該当する週までに決めればよい。おすすめで問題なければ、そのまま確定にする。週の番号は requirements.md の 9 章のロードマップ。
+## 3. デザインの基準
+
+CLAUDE.md の「デザインの基準」を CSS 変数に落としたもの。画面を作る前（週 5）に `src/styles/variables.css` を作り、コンポーネントの CSS では必ず変数を使う。
+
+```css
+:root {
+  /* 余白と大きさ: 8 の倍数 */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+  --space-8: 64px;
+
+  /* 白黒の濃淡。強弱はこの段階で表す */
+  --gray-0: #ffffff;  /* 背景 */
+  --gray-1: #f5f5f5;  /* 薄い背景（コードや数式のブロック、選択中） */
+  --gray-2: #e0e0e0;  /* 区切り線 */
+  --gray-4: #9e9e9e;  /* 補足の文字（日時、件数） */
+  --gray-6: #616161;  /* 2 番目に強い文字 */
+  --gray-9: #111111;  /* 本文と見出し */
+
+  /* 文字（行の高さも 8 の倍数に合わせる） */
+  --font-sans: system-ui, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  --text-sm: 14px;  --leading-sm: 24px;
+  --text-md: 16px;  --leading-md: 32px;
+  --text-lg: 20px;  --leading-lg: 32px;
+  --text-xl: 24px;  --leading-xl: 40px;
+
+  --radius: 8px;
+  --content-width: 720px;  /* 本文の最大幅。数式の入った長い行も読める幅 */
+}
+```
+
+- **色:** 白と黒とグレーだけ。リンクやボタンも色を付けず、濃さ、下線、太さで区別する。押せる部分は、マウスを乗せたときと押したときに背景のグレーを 1 段濃くする
+- **文字の左端:** 余白は外側の要素（ページやリスト）に付け、ボタンやリンクの中の文字が本文の左端と一直線に並ぶようにする。アイコン付きのボタンは、アイコンの左端をそろえる
+- **カード:** 影を使わない。一覧の項目は、`--gray-2` の 1px の線と余白で区切る
+- **見出し:** ページのタイトルは 1 つだけ。「一覧」「詳細」のような説明の見出しは付けない
+- **スマホ:** 幅 640px 未満では 1 列。左右の余白は `--space-2`
+- **ダークモード:** 第 1 段階では作らない
+
+## 4. 開発前に決めておくこと
+
+「週 1 の前」の項目は、あとから変えるとデータベースや大量のコードを作り直すことになるもの。残りは該当する週までに決めればよい。週の番号は requirements.md の 9 章のロードマップ。
 
 | # | 項目 | 決定事項 | 理由 | 期限 |
 | :---- | :---- | :---- | :---- | :---- |
 | 1 | Docker の範囲 | PostgreSQL と Mailpit だけ | 1-2 の通り | 週 1 の前 |
-| 2 | ログイン ID | メールアドレスでログイン。username は持たず、表示名（display_name）を持つ。登録できるのは許可メール（AllowedEmail）にあるアドレスだけ | Django は最初のマイグレーションの後にユーザーモデルを変えるのが非常に難しい | 週 1 の前 |
-| 3 | 時刻の扱い | DB には UTC で保存（USE_TZ=True）、画面は日本時間で表示。復習日と月の区切り（使用量）は日本時間で決める | 「2 週間後」や「今月」が日本の日付とずれないようにするため | 週 1 の前 |
-| 4 | 言語 | 画面もエラーメッセージも日本語のみ（LANGUAGE_CODE=ja）。AI の出力も日本語 | 利用者が日本の学生だけのため | 週 1 の前 |
+| 2 | ログイン ID | メールアドレスでログイン。username は持たず、表示名（display_name）を持つ。アカウントは管理者だけが作る | Django は最初のマイグレーションの後にユーザーモデルを変えるのが非常に難しい | 週 1 の前 |
+| 3 | 時刻の扱い | DB には UTC で保存（USE_TZ=True）、画面は日本時間で表示（TIME_ZONE は Asia/Tokyo、フロントでも日本時間に直す） | 最終更新日時や新着が日本の時刻とずれないようにするため | 週 1 の前 |
+| 4 | 言語 | 画面もエラーメッセージも日本語のみ（LANGUAGE_CODE=ja） | 利用者が日本の学生だけのため | 週 1 の前 |
 | 5 | API の形 | /api/v1/、JSON は snake_case、エラーは DRF 標準の形、一覧は 20 件ずつのページ分け | フロントとバックで約束を先にそろえておく | 週 1 の前 |
-| 6 | 学期の持ち方 | 授業は「2027前期」のような文字ではなく、年（2027）と学期（前期・後期・通年・集中）に分ける | 並べ替えや絞り込みがしやすく、集中講義にも対応できる | 週 1 の前 |
-| 7 | 本番でのログインの保ち方 | フロントと API を同じドメインの下に置く（例: rejumon.example と api.rejumon.example） | ドメインが別だと、Safari などがリフレッシュ用の Cookie を送らず、ログインがすぐ切れる | 週 12 |
-| 8 | 独自ドメイン | GitHub Student Developer Pack の無料ドメイン（Name.com、Namecheap の .me 1 年分、.TECH 1 年分など）を使う | メール送信と #7 の両方で必要。学生なら初年度は無料にできる | 週 12（申請は今のうちに） |
+| 6 | 教科の持ち方 | 回生（1〜4 の整数）、学期（前期・後期・通年・集中）、分野（別のテーブル）、読みがなを別のフィールドで持つ | 並べ替えと絞り込みがしやすい。漢字の名前のままでは、DB はあいうえお順に並べられない | 週 1 の前 |
+| 7 | 本番でのログインの保ち方 | フロントと API を同じドメインの下に置く（独自ドメインのサブドメイン、または Django から React の画面も配信する） | ドメインが別だと、Safari などがリフレッシュ用の Cookie を送らず、ログインがすぐ切れる | 週 11 |
+| 8 | 独自ドメイン | 必要になったら GitHub Student Developer Pack の無料ドメインを使う（#7 の方法しだい） | 学生なら初年度は無料にできる | 週 11 |
 | 9 | GitHub の設定 | リポジトリは **public**（2026-12-13 決定、decisions/0007）。main にルールセット `protect-main`（PR 経由でのみマージ、削除と force push の禁止、履歴は一直線、CI の成功を必須）をかける。マージは squash だけ。外部の人のフォークからの PR は、Actions を動かす前に承認を必要にする | public ならルールセットが無料で使え、GitHub Pro は要らない。CI の成功の必須は、CI を入れた PR のあとに追加する | 週 1（CI の必須化は週 1 の雛形の後） |
-| 10 | Issue とマイルストーン | ロードマップの段階ごとにマイルストーンを作り、作業を Issue に分ける。ラベルは feature、bug、docs、chore、ai | 進み具合と遅れが一目で分かる | 週 1 |
-| 11 | テストの方針 | バックエンドの権限と予算の上限は必ずテストを書く（requirements.md の 7 章、ai.md の 7 章）。テストでは Claude API を呼ばずモックにする。フロントは重要なフォームと Markdown の sanitize だけ | 個人開発で全部書くと続かない。漏れると困る所とお金がかかる所に集中する | 週 1 |
-| 12 | 画面の見た目 | コードの前に主要 4 画面（ホーム、問題詳細、問題検索、小テスト）の簡単なワイヤーフレームを作り、色と文字サイズを variables.css に決める。数式が入っても読みやすい文字サイズと行間にする | CSS Modules は自由度が高い分、最初に基準がないと画面ごとに見た目がばらつく | 週 2 |
-| 13 | 開発用のサンプルデータ | コマンド 1 つ（python manage.py seed）で授業・単元・数式入りの問題・解答記録が入るようにする。Claude API は呼ばない | 画面を作るたびに手で入力せず、API の費用もかけずに済む | 週 4 |
-| 14 | PDF の安全対策と上限 | 拡張子だけでなく中身（先頭が `%PDF-`、pypdf で開けるか）でも確認する。1 ファイル 20MB・100 ページまで。暗号化された PDF は受け付けない。SHA-256 で同じファイルのアップロードを断る。ダウンロードは権限チェック付きの API 経由のみ | ログインしていない人が URL だけで資料を見られないようにする。上限は Claude API の制限（32MB・600 ページ）と費用から決めた | 週 4 |
-| 15 | 利用規約とアカウント削除 | 公開前に簡単な利用規約とプライバシーポリシーを作る。資料が Anthropic の API に送られること、使用量を記録して費用を回収することを書く。アカウントの削除は本人の依頼で管理者が行う。消えるのはアカウント・その人の資料・解答記録・通知で、作った問題・誤り報告・使用量は残る（requirements.md の 3-6）ことも書く | 友人とはいえ他人のメールアドレスと資料を預かるため | 週 13 |
-| 16 | ライセンス | MIT ライセンス（2026-12-14 決定。リポジトリ直下の LICENSE） | ライセンスがないと「コードは見られるが再利用は不可」の意味になる。MIT はポートフォリオで一般的。対象はリポジトリのコードと docs だけで、利用者がアップロードした資料や作られた問題は含まない | 決定済み |
-| 17 | Claude API の呼び出し方 | 問題・単元の案・類題の作成は Batch API と 4 時間おきの定期ジョブで行う。開発中は偽物のクライアントを使い、本物の API を呼ばない。出力は構造化出力で JSON にし、保存前に検証する | 料金が半額になり、ユーザーを待たせる処理（数十秒〜数分）を Web のリクエストから切り離せる | 週 5 の前 |
-| 18 | AI の予算 | 全体で月 4,000 円。使用額と見積もりの合計が 9 割に達したら新しい依頼を止める。Anthropic Console でも月の上限（例: 30 ドル）を設定する | アプリの計算がずれても、Console の上限で必ず止まるようにする | 週 5 |
-| 19 | 単元の案を作るモデル | `claude-sonnet-5-5` で、問題の作成とは別の依頼にする（同じ Batch で送る）。問題は承認済みの単元から選び、なければ未分類（2026-12-12 決定） | CLAUDE.md の方針どおり。費用は資料 1 件あたり約 15 円増える（ai.md の 3-2） | 決定済み |
-| 20 | GitHub Actions の実行時間 | 定期ジョブは 4 時間おき（月 約 186 回）（2026-12-12 決定） | public リポジトリでは標準のランナーが無料で、実行時間の上限がない。完成まで通常 4〜8 時間になるが、仲間内の利用なら十分。public では、60 日間コミットなどの動きがないと cron のワークフローが自動で止まるので、長期休みの後は Actions の画面で有効になっているか確かめる | 決定済み |
-| 21 | PDF の保存先 | 開発中は `backend/media/`、本番は Cloudflare R2（10GB まで無料）など | 無料のサーバーは再起動でファイルが消えることが多い | 週 12 |
+| 10 | Issue とマイルストーン | ロードマップの段階ごとにマイルストーンを作り、作業を Issue に分ける。ラベルは feature、bug、docs、chore | 進み具合と遅れが一目で分かる | 週 1 |
+| 11 | テストの方針 | バックエンドの権限は必ずテストを書く（requirements.md の 7 章）。フロントは Markdown と数式の表示（sanitize、数式のエラーの検出）と重要なフォームだけ | 個人開発で全部書くと続かない。漏れると困る所に集中する | 週 1 |
+| 12 | 画面の見た目 | コードの前に主要 4 画面（ホーム、単元、テーマ、編集画面）の簡単なワイヤーフレームを作り、3 章の変数で作る | CSS Modules は自由度が高い分、最初に基準がないと画面ごとに見た目がばらつく | 週 5 |
+| 13 | 開発用のサンプルデータ | コマンド 1 つ（python manage.py seed）で、分野・教科・単元・数式と図入りのテーマ・確認問題・スター・コメントが入るようにする。中身は自作のダミーの文章にする | 画面を作るたびに手で入力せずに済む。リポジトリは public なので本物の学習ページは入れない | 週 4 |
+| 14 | 画像の安全対策と上限 | PNG、JPEG、WebP だけ。1 枚 5MB まで。Pillow で本当に画像か確かめる。SVG は受け付けない（中にスクリプトを書けるため）。配信は権限チェック付きの API 経由のみ | ログインしていない人が URL だけで図を見られないようにする | 週 6 |
+| 15 | 画像の保存先 | 開発中は `backend/media/`、本番は Cloudflare R2（10GB まで無料）など | 無料のサーバーは再起動でファイルが消えることが多い | 週 11 |
+| 16 | ライセンス | MIT ライセンス（2026-12-14 決定。リポジトリ直下の LICENSE） | 対象はリポジトリのコードと docs だけで、学習ページの本文や図は含まない | 決定済み |
+| 17 | 利用規約とアカウント削除 | 公開前に簡単な利用規約とプライバシーポリシーを作る。預かる情報（メールアドレス、表示名、スター、コメント）と、アカウントを消したときに消えるもの（requirements.md の 3-6）を書く | 友人とはいえ他人のメールアドレスを預かるため | 週 12 |
+| 18 | 本番のメール | Gmail の SMTP（アプリ パスワード）か Resend。送るのは招待、パスワード再設定、コメントの知らせだけで、1 日数十通もない | どちらも無料の範囲で足りる。Resend は独自ドメインが必要 | 週 11 |
 
-## 4. 次にやること
+## 5. 次にやること
 
-- GitHub Student Developer Pack に申請しておく（#8 の無料ドメインに使う。審査に数日かかることがある）。
+- サイト名を決める（決まったら DB 名、PWA の名前、README をそろえる）。
 - 週 1 の環境構築に入る。手順は `docs/setup.md` にまとめる。
 
 ## 参考
@@ -301,10 +334,10 @@ frontend/
 - [Django REST framework（PyPI）](https://pypi.org/project/djangorestframework/)
 - [Node.js のリリース一覧](https://nodejs.org/en/about/releases/)
 - [PostgreSQL 17 pg_trgm](https://www.postgresql.org/docs/17/pgtrgm.html)
-- [Claude API の料金](https://platform.claude.com/docs/en/about-claude/pricing)
-- [Message Batches API](https://platform.claude.com/docs/en/build-with-claude/batch-processing)
-- [PDF の入力](https://platform.claude.com/docs/en/build-with-claude/pdf-support)
-- [構造化出力](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
 - [KaTeX](https://katex.org/)
+- [Material Symbols（Google Fonts）](https://fonts.google.com/icons)
 - [vite-plugin-pwa](https://vite-pwa-org.netlify.app/)
+- [Render の無料プラン](https://render.com/docs/free)
+- [Neon の無料プラン](https://neon.com/faqs/free-plan-limits-and-quotas)
+- [Cloudflare R2 の料金](https://developers.cloudflare.com/r2/pricing)
 - [GitHub Student Developer Pack](https://education.github.com/pack)
