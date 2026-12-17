@@ -21,8 +21,3 @@
   line-height: var(--leading-sm);
   color: var(--gray-6);
 }
-
-.body {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}

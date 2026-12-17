@@ -2,6 +2,7 @@ import { useParams } from 'react-router'
 
 import { Breadcrumbs } from '../../../components/Breadcrumbs/Breadcrumbs'
 import { LoadState } from '../../../components/LoadState/LoadState'
+import { Markdown } from '../../../components/Markdown/Markdown'
 import { PageTitle } from '../../../components/PageTitle/PageTitle'
 import { DraftBadge } from '../../../components/StatusBadge/StatusBadge'
 import { formatDateTime } from '../../../lib/date'
@@ -36,8 +37,7 @@ export function TopicPage() {
           )}
         </div>
       </header>
-      {/* Markdown と数式の表示は #24 で入れる */}
-      <div className={styles.body}>{topic.body}</div>
+      <Markdown source={topic.body ?? ''} />
     </article>
   )
 }

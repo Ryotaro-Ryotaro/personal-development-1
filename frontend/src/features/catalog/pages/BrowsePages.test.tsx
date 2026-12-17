@@ -63,7 +63,8 @@ test('テーマのページにパンくず・最終更新日時・本文を出�
   expect(await screen.findByRole('heading', { name: '一次方程式の解き方' })).toBeInTheDocument()
   // UTC の 15:30 は日本時間の翌日 0:30
   expect(screen.getByText('2026/12/17 00:30')).toBeInTheDocument()
-  expect(screen.getByText(/一次方程式/, { selector: 'div' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: '考え方' })).toBeInTheDocument()
+  expect(document.querySelector('.katex')).not.toBeNull()
   expect(breadcrumbLinks()).toEqual([
     ['ホーム', '/'],
     ['線形代数学', '/subjects/11'],
