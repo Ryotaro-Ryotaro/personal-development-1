@@ -96,9 +96,9 @@ class TestCreate:
         "field", [{"title": ""}, {"status": "secret"}, {"unit": 999999}, {"order": -1}]
     )
     def test_invalid_input_is_400(self, auth_client, staff_user, field):
-        response = auth_client(staff_user).post(
-            LIST, payload(UnitFactory(), **field), format="json"
-        )
+        data = {**payload(UnitFactory()), **field}
+
+        response = auth_client(staff_user).post(LIST, data, format="json")
 
         assert response.status_code == 400
 
