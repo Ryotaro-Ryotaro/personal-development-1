@@ -91,6 +91,9 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# 招待とパスワード再設定のリンクの有効期限（3 日）
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24 * 3
+
 # メールや画面のリンクに使う、React の画面の URL
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
 

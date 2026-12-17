@@ -1,9 +1,10 @@
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.forms import UserChangeForm as BaseUserChangeForm
 
 from .models import User, normalize_email
+from .services import send_invitation
 
 
 class UserCreationForm(forms.ModelForm):
@@ -51,3 +52,18 @@ class UserAdmin(BaseUserAdmin):
     )
     add_fieldsets = ((None, {"classes": ("wide",), "fields": ("email", "display_name")}),)
     filter_horizontal = ()
+    actions = ["send_invitation_email"]
+
+    @admin.action(description="招待メールを送る")
+    def send_invitation_email(self, request, queryset):
+        sent = 0
+        for user in queryset:
+            if not user.is_active:
+                self.message_user(
+                    request, f"{user.email} は停止中なので送りませんでした。", messages.WARNING
+                )
+                continue
+            send_invitation(user)
+            sent += 1
+        if sent:
+            self.message_user(request, f"{sent} 人に招待メールを送りました。", messages.SUCCESS)

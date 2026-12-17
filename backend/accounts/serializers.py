@@ -20,3 +20,13 @@ class AccessTokenSerializer(serializers.Serializer):
 
     access = serializers.CharField()
     user = MeSerializer()
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class SetPasswordFromLinkSerializer(serializers.Serializer):
+    uid = serializers.CharField()
+    token = serializers.CharField()
+    new_password = serializers.CharField(trim_whitespace=False)
