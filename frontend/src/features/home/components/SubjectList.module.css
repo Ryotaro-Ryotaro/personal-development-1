@@ -1,0 +1,77 @@
+.years {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.year {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 700;
+  color: var(--gray-6);
+}
+
+.list,
+.units {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  border-bottom: var(--border);
+}
+
+/* ボタンの中の文字の左端を、見出しや本文の左端にそろえる（左の余白なし） */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--space-8);
+  padding: var(--space-1) 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.toggle:hover .name {
+  text-decoration: underline;
+}
+
+.name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.meta {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--gray-6);
+}
+
+.unit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--control-height);
+  padding-left: var(--space-2);
+  text-decoration: none;
+  color: var(--gray-9);
+}
+
+.unit:hover {
+  background: var(--gray-1);
+}
+
+.units {
+  padding-bottom: var(--space-1);
+}
+
+.empty {
+  padding-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--gray-6);
+}

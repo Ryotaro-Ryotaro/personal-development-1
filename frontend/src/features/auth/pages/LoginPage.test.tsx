@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { renderApp } from '../../../test/render'
-import { loggedIn, loggedOut, mockApi, testUser } from '../../../test/server'
+import { homeApi, loggedIn, loggedOut, mockApi, testUser } from '../../../test/server'
 
 test('ログインしていないとログイン画面へ送られる', async () => {
   mockApi(loggedOut)
@@ -14,11 +14,11 @@ test('ログインしていないとログイン画面へ送られる', async ()
 })
 
 test('ログインしているとホームが出る（再読み込みしてもログインが保たれる）', async () => {
-  mockApi(loggedIn())
+  mockApi({ ...loggedIn(), ...homeApi })
 
   renderApp('/')
 
-  expect(await screen.findByText('たろう さん')).toBeInTheDocument()
+  expect(await screen.findByRole('search')).toBeInTheDocument()
 })
 
 test('空のまま送ると入力欄ごとにエラーが出る', async () => {
@@ -34,6 +34,7 @@ test('空のまま送ると入力欄ごとにエラーが出る', async () => {
 test('ログインに成功するとホームへ進む', async () => {
   const { calls } = mockApi({
     ...loggedOut,
+    ...homeApi,
     'POST /auth/login/': () => ({ body: { access: 'access', user: testUser } }),
   })
   const { router } = renderApp('/login')
@@ -42,7 +43,7 @@ test('ログインに成功するとホームへ進む', async () => {
   await userEvent.type(screen.getByLabelText('パスワード'), 'secret-pass')
   await userEvent.click(screen.getByRole('button', { name: 'ログイン' }))
 
-  expect(await screen.findByText('たろう さん')).toBeInTheDocument()
+  expect(await screen.findByRole('search')).toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/')
   expect(calls.find((c) => c.path === '/auth/login/')?.body).toEqual({
     email: 'taro@example.com',
