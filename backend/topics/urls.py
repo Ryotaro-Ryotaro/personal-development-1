@@ -7,6 +7,7 @@ urlpatterns = [
     path("topics/<int:pk>/", browse.TopicDetailView.as_view(), name="topic-detail"),
     path("topics/<int:pk>/star/", stars.StarView.as_view(), name="topic-star"),
     path("stars/", stars.StarListView.as_view(), name="star-list"),
+    path("search/", stars.SearchView.as_view(), name="search"),
     path("topic-images/<int:pk>/", browse.TopicImageView.as_view(), name="topic-image"),
     path("editor/topics/", editor.EditorTopicListView.as_view(), name="editor-topic-list"),
     path(
