@@ -1,0 +1,11 @@
+.badge {
+  display: inline-block;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--gray-6);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 400;
+  color: var(--gray-6);
+  white-space: nowrap;
+}

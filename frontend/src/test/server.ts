@@ -110,3 +110,55 @@ export const homeApi = {
   'GET /fields/': () => ({ body: testFields }),
   'GET /subjects/': () => ({ body: testSubjects }),
 }
+
+export const testSubjectDetail = {
+  ...testSubjects[1],
+  units: [
+    { id: 101, title: '方程式の基本', order: 1, topic_count: 2 },
+    { id: 102, title: '行列', order: 2, topic_count: 0 },
+  ],
+}
+
+export const testUnit = {
+  id: 101,
+  title: '方程式の基本',
+  subject: { id: 11, name: '線形代数学' },
+  topics: [
+    {
+      id: 1000,
+      title: '一次方程式の解き方',
+      order: 1,
+      status: 'published',
+      content_updated_at: '2026-12-01T03:00:00Z',
+    },
+    {
+      id: 1001,
+      title: '二次方程式と解の公式',
+      order: 2,
+      status: 'published',
+      content_updated_at: '2026-12-14T05:30:00Z',
+    },
+  ],
+}
+
+export const testTopic = {
+  id: 1000,
+  title: '一次方程式の解き方',
+  body: '## 考え方\n\n一次方程式 $ax + b = 0$ を解く。',
+  status: 'published',
+  published_at: '2026-12-01T03:00:00Z',
+  content_updated_at: '2026-12-16T15:30:00Z',
+  unit: { id: 101, title: '方程式の基本' },
+  subject: { id: 11, name: '線形代数学' },
+  questions: [
+    { id: 1, order: 1, question: '$3x - 6 = 0$ を解け。', answer: '$x = 2$。' },
+    { id: 2, order: 2, question: '$5x + 10 = 0$ を解け。', answer: '$x = -2$。' },
+  ],
+}
+
+/** 教科・単元・テーマのページを開くのに要る API。 */
+export const browseApi = {
+  'GET /subjects/11/': () => ({ body: testSubjectDetail }),
+  'GET /units/101/': () => ({ body: testUnit }),
+  'GET /topics/1000/': () => ({ body: testTopic }),
+}

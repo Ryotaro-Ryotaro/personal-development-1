@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from catalog.models import Unit
@@ -28,6 +29,7 @@ class UnitDetailSerializer(serializers.ModelSerializer):
         model = Unit
         fields = ("id", "title", "subject", "topics")
 
+    @extend_schema_field(TopicSummarySerializer(many=True))
     def get_topics(self, unit) -> list[dict]:
         return TopicSummarySerializer(self.context["topics"], many=True).data
 
