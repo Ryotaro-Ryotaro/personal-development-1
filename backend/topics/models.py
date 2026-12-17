@@ -2,6 +2,7 @@ import uuid
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 
 from catalog.models import Unit
@@ -59,6 +60,10 @@ class Topic(models.Model):
         verbose_name = "テーマ"
         verbose_name_plural = "テーマ"
         ordering = ("unit", "order", "id")
+        indexes = [
+            GinIndex(fields=["title"], name="topic_title_trgm", opclasses=["gin_trgm_ops"]),
+            GinIndex(fields=["body"], name="topic_body_trgm", opclasses=["gin_trgm_ops"]),
+        ]
 
     def __str__(self) -> str:
         return self.title

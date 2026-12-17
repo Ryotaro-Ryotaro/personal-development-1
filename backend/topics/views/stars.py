@@ -1,15 +1,16 @@
-"""スター。誰がどのテーマに付けたかは本人にしか分からないようにする。"""
+"""スターと検索。誰がどのテーマにスターを付けたかは本人にしか分からないようにする。"""
 
 from django.db.models import OuterRef, Subquery
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema
-from rest_framework import generics
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import generics, serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.pagination import StandardPagination
 
 from ..models import Star, Topic
+from ..search import search_topics
 from ..serializers import StarStateSerializer, TopicListItemSerializer
 from .browse import ORDERING_PARAMETER, wants_star_order
 
@@ -62,3 +63,27 @@ class StarListView(generics.ListAPIView):
         if wants_star_order(self.request):
             return queryset.order_by("-star_count", "-starred_at", "-id")
         return queryset.order_by("-starred_at", "-id")
+
+
+class SearchQuerySerializer(serializers.Serializer):
+    q = serializers.CharField(max_length=100, trim_whitespace=True)
+
+
+@extend_schema(
+    parameters=[
+        OpenApiParameter("q", str, required=True, description="探す言葉（1〜100 文字）"),
+        ORDERING_PARAMETER,
+    ]
+)
+class SearchView(generics.ListAPIView):
+    """検索（20 件ずつ）。標準の順は教科 → 単元 → テーマの番号、stars ならスターが多い順。"""
+
+    serializer_class = TopicListItemSerializer
+    pagination_class = StandardPagination
+
+    def get_queryset(self):
+        params = SearchQuerySerializer(data=self.request.query_params)
+        params.is_valid(raise_exception=True)
+        return search_topics(
+            self.request.user, params.validated_data["q"], by_stars=wants_star_order(self.request)
+        )

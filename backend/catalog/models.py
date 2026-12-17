@@ -1,3 +1,4 @@
+from django.contrib.postgres.indexes import GinIndex
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 
@@ -53,6 +54,8 @@ class Subject(models.Model):
         verbose_name_plural = "教科"
         # 回生の低い順 → 同じ回生なら分野ごと（分野は新しい順）→ 読みがなの順
         ordering = ("year_level", "-field__created_at", "field_id", "name_kana", "id")
+        # 検索（部分一致）を速くする pg_trgm のインデックス
+        indexes = [GinIndex(fields=["name"], name="subject_name_trgm", opclasses=["gin_trgm_ops"])]
 
     def __str__(self) -> str:
         return self.name
@@ -73,6 +76,7 @@ class Unit(models.Model):
         verbose_name = "単元"
         verbose_name_plural = "単元"
         ordering = ("subject", "order", "id")
+        indexes = [GinIndex(fields=["title"], name="unit_title_trgm", opclasses=["gin_trgm_ops"])]
 
     def __str__(self) -> str:
         return f"{self.subject.name} / {self.title}"
