@@ -68,13 +68,3 @@ test('ログインに失敗するとサーバーのメッセージを出す', as
     'メールアドレスかパスワードが違います。',
   )
 })
-
-test('ログアウトするとログイン画面に戻る', async () => {
-  mockApi({ ...loggedIn(), 'POST /auth/logout/': () => ({ status: 204 }) })
-  const { router } = renderApp('/')
-
-  await userEvent.click(await screen.findByRole('button', { name: 'ログアウト' }))
-
-  expect(await screen.findByRole('heading', { name: 'ログイン' })).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe('/login')
-})

@@ -4,7 +4,7 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.forms import UserChangeForm as BaseUserChangeForm
 
 from .models import User, normalize_email
-from .services import send_invitation
+from .services import delete_account, send_invitation
 
 
 class UserCreationForm(forms.ModelForm):
@@ -53,6 +53,14 @@ class UserAdmin(BaseUserAdmin):
     add_fieldsets = ((None, {"classes": ("wide",), "fields": ("email", "display_name")}),)
     filter_horizontal = ()
     actions = ["send_invitation_email"]
+
+    # 管理画面からの削除も、本人の削除と同じ処理（スターやコメントの後始末）を通す
+    def delete_model(self, request, obj):
+        delete_account(obj)
+
+    def delete_queryset(self, request, queryset):
+        for user in queryset:
+            delete_account(user)
 
     @admin.action(description="招待メールを送る")
     def send_invitation_email(self, request, queryset):

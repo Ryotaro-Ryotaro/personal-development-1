@@ -6,6 +6,7 @@ import { LoginPage } from '../features/auth/pages/LoginPage'
 import { PasswordResetConfirmPage } from '../features/auth/pages/PasswordResetConfirmPage'
 import { PasswordResetRequestPage } from '../features/auth/pages/PasswordResetRequestPage'
 import { HomePage } from '../features/home/pages/HomePage'
+import { SettingsPage } from '../features/settings/pages/SettingsPage'
 
 /** URL と画面の対応表。テストでも同じ表を使う。 */
 export const routes: RouteObject[] = [
@@ -19,6 +20,9 @@ export const routes: RouteObject[] = [
   },
   {
     element: <RequireAuth />,
-    children: [{ path: '/', element: <HomePage /> }],
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/settings', element: <SettingsPage /> },
+    ],
   },
 ]
