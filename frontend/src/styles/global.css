@@ -1,7 +1,40 @@
-/* グローバルな CSS はこのフォルダだけに置く。reset.css と variables.css は #21 で作る */
+/* グローバルな CSS はこのフォルダだけに置く */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif;
-  color: #111111;
-  background: #ffffff;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  color: var(--gray-9);
+  background: var(--gray-0);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gray-9);
+  outline-offset: 2px;
 }

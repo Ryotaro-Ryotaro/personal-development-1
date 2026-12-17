@@ -1,0 +1,14 @@
+/* 文字の左端をほかの文字とそろえるため、枠や左の余白は付けない */
+.error,
+.info {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.error {
+  font-weight: 700;
+}
+
+.error::before {
+  content: '! ';
+}
