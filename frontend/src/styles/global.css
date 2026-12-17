@@ -1,12 +1,5 @@
-/* グローバルな CSS はこのフォルダだけに置く */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
+/* グローバルな CSS はこのフォルダ（reset.css、variables.css、global.css）だけに置く */
 body {
-  margin: 0;
   font-family: var(--font-sans);
   font-size: var(--text-md);
   line-height: var(--leading-md);
@@ -15,22 +8,7 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-h1,
-h2,
-h3,
-p {
-  margin: 0;
-}
-
 a {
-  color: inherit;
-}
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
   color: inherit;
 }
 

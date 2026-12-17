@@ -1,15 +1,10 @@
-.title {
-  font-size: var(--text-xl);
-  line-height: var(--leading-xl);
-  margin-bottom: var(--space-3);
-}
-
 /* カードで囲まず、余白と細い線で区切る */
 .section {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) 0;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
   border-top: var(--border);
 }
 

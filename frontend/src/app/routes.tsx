@@ -1,5 +1,7 @@
 import type { RouteObject } from 'react-router'
 
+import { AppLayout } from '../components/AppLayout/AppLayout'
+import { NotFound } from '../components/NotFound/NotFound'
 import { RequireAnonymous, RequireAuth } from '../features/auth/components/SessionGate'
 import { InvitePage } from '../features/auth/pages/InvitePage'
 import { LoginPage } from '../features/auth/pages/LoginPage'
@@ -21,8 +23,14 @@ export const routes: RouteObject[] = [
   {
     element: <RequireAuth />,
     children: [
-      { path: '/', element: <HomePage /> },
-      { path: '/settings', element: <SettingsPage /> },
+      {
+        element: <AppLayout />,
+        children: [
+          { path: '/', element: <HomePage /> },
+          { path: '/settings', element: <SettingsPage /> },
+          { path: '*', element: <NotFound /> },
+        ],
+      },
     ],
   },
 ]

@@ -1,4 +1,4 @@
-import { PageLayout } from '../../../components/PageLayout/PageLayout'
+import { PageTitle } from '../../../components/PageTitle/PageTitle'
 import { Button } from '../../../components/Button/Button'
 import { useCurrentUser, useLogout } from '../../auth/hooks'
 import { ChangePasswordForm } from '../components/ChangePasswordForm'
@@ -10,8 +10,8 @@ export function SettingsPage() {
   const user = useCurrentUser()
   const logout = useLogout()
   return (
-    <PageLayout>
-      <h1 className={styles.title}>設定</h1>
+    <>
+      <PageTitle>設定</PageTitle>
       <section className={styles.section} aria-labelledby="settings-profile">
         <h2 id="settings-profile" className={styles.heading}>
           プロフィール
@@ -41,6 +41,6 @@ export function SettingsPage() {
         </h2>
         <DeleteAccountForm />
       </section>
-    </PageLayout>
+    </>
   )
 }
