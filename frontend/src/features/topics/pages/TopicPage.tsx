@@ -7,6 +7,7 @@ import { PageTitle } from '../../../components/PageTitle/PageTitle'
 import { DraftBadge } from '../../../components/StatusBadge/StatusBadge'
 import { formatDateTime } from '../../../lib/date'
 import { useTopic } from '../api'
+import { CheckQuestions } from '../components/CheckQuestions'
 import styles from './TopicPage.module.css'
 
 export function TopicPage() {
@@ -38,6 +39,7 @@ export function TopicPage() {
         </div>
       </header>
       <Markdown source={topic.body ?? ''} />
+      <CheckQuestions questions={topic.questions} />
     </article>
   )
 }
