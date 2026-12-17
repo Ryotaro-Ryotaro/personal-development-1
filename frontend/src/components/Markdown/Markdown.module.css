@@ -1,0 +1,95 @@
+/* 本文の読みやすさ。余白は 8 の倍数、文字の左端は見出し・本文・リストでそろえる */
+.markdown {
+  overflow-wrap: anywhere;
+}
+
+.markdown > * + * {
+  margin-top: var(--space-2);
+}
+
+.markdown h2 {
+  margin-top: var(--space-5);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+}
+
+.markdown h3 {
+  margin-top: var(--space-4);
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+}
+
+.markdown h2:first-child,
+.markdown h3:first-child {
+  margin-top: 0;
+}
+
+/* リストの記号は外にはみ出させ、文字の頭を本文の左端にそろえる */
+.markdown ul,
+.markdown ol {
+  padding-left: var(--space-3);
+}
+
+.markdown li + li {
+  margin-top: var(--space-1);
+}
+
+.markdown code {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius);
+  background: var(--gray-1);
+  font-size: var(--text-sm);
+}
+
+.markdown pre {
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  background: var(--gray-1);
+  overflow-x: auto;
+}
+
+.markdown pre code {
+  padding: 0;
+}
+
+/* 長い数式と表は、スマホでは横にスクロールして読む */
+.markdown :global(.katex-display) {
+  margin: var(--space-2) 0;
+  padding: var(--space-1) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdown th,
+.markdown td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: var(--border);
+  text-align: left;
+}
+
+.markdown th {
+  font-weight: 700;
+}
+
+.markdown blockquote {
+  padding-left: var(--space-2);
+  border-left: 4px solid var(--gray-2);
+  color: var(--gray-6);
+}
+
+.figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-8);
+  border: var(--border);
+  border-radius: var(--radius);
+  color: var(--gray-6);
+}
