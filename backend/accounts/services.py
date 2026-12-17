@@ -96,7 +96,11 @@ def delete_account(user: User) -> None:
 
     消すもの（requirements.md 3-6）: アカウント、その人のスター、その人のコメント。
     返信が付いているコメントは「削除されたコメント」として表示だけ残す。
-    スターとコメントの後始末は、それぞれの機能を作るときにここへ足す（#31、#35）。
+    コメントの後始末は、コメントの機能を作るときにここへ足す（#35）。
     """
+    from topics.models import Star
+
     revoke_all_refresh_tokens(user)
+    # スターは消す（ページのスターの数も減る）
+    Star.objects.filter(user=user).delete()
     user.delete()

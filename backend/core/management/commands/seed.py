@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 from accounts.models import User
 from catalog.models import Field, Subject, Unit
 from core import seed_data
-from topics.models import CheckQuestion, Topic, TopicImage
+from topics.models import CheckQuestion, Star, Topic, TopicImage
 
 
 class Command(BaseCommand):
@@ -25,6 +25,7 @@ class Command(BaseCommand):
             users = self.seed_users()
             self.seed_catalog()
             self.seed_topics(users["admin@example.com"])
+            self.seed_stars(users)
 
         self.stdout.write(self.style.SUCCESS("サンプルデータを入れました。"))
         self.stdout.write(f"ログイン: admin@example.com / {seed_data.SEED_PASSWORD}（管理者）")
@@ -98,6 +99,11 @@ class Command(BaseCommand):
                 CheckQuestion(topic=topic, order=i, question=q, answer=a)
                 for i, (q, a) in enumerate(questions, start=1)
             )
+
+    def seed_stars(self, users: dict[str, User]) -> None:
+        for email, titles in seed_data.STARS.items():
+            for title in titles:
+                Star.objects.get_or_create(user=users[email], topic=Topic.objects.get(title=title))
 
     def seed_images(self, topic: Topic) -> None:
         """図を作り直し、本文の image:図1 のような仮の名前を、図の番号に置き換える。"""

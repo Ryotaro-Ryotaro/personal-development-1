@@ -17,9 +17,12 @@ class UnitRefSerializer(serializers.ModelSerializer):
 class TopicSummarySerializer(serializers.ModelSerializer):
     """単元のページのテーマの一覧。"""
 
+    star_count = serializers.IntegerField(read_only=True)
+    starred = serializers.BooleanField(read_only=True)
+
     class Meta:
         model = Topic
-        fields = ("id", "title", "order", "status", "content_updated_at")
+        fields = ("id", "title", "order", "status", "content_updated_at", "star_count", "starred")
 
 
 class UnitDetailSerializer(serializers.ModelSerializer):
@@ -54,6 +57,8 @@ class TopicDetailSerializer(serializers.ModelSerializer):
     subject = SubjectRefSerializer(source="unit.subject")
     questions = CheckQuestionSerializer(many=True)
     images = TopicImageSerializer(many=True)
+    star_count = serializers.IntegerField(read_only=True)
+    starred = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Topic
@@ -68,6 +73,8 @@ class TopicDetailSerializer(serializers.ModelSerializer):
             "subject",
             "questions",
             "images",
+            "star_count",
+            "starred",
         )
 
 
@@ -170,3 +177,33 @@ class UploadedImageSerializer(serializers.ModelSerializer):
     def get_markdown(self, image) -> str:
         """本文に貼る文字列。"""
         return f"![{image.alt}](image:{image.pk})"
+
+
+# ---- スター ----
+
+
+class StarStateSerializer(serializers.Serializer):
+    starred = serializers.BooleanField()
+    star_count = serializers.IntegerField()
+
+
+class TopicListItemSerializer(serializers.ModelSerializer):
+    """スターの一覧と検索結果のテーマ。どこのテーマかが分かるよう、教科と単元を付ける。"""
+
+    unit = UnitRefSerializer()
+    subject = SubjectRefSerializer(source="unit.subject")
+    star_count = serializers.IntegerField(read_only=True)
+    starred = serializers.BooleanField(read_only=True)
+
+    class Meta:
+        model = Topic
+        fields = (
+            "id",
+            "title",
+            "status",
+            "content_updated_at",
+            "unit",
+            "subject",
+            "star_count",
+            "starred",
+        )
