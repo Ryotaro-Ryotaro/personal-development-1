@@ -1,3 +1,6 @@
+import uuid
+from pathlib import Path
+
 from django.conf import settings
 from django.db import models
 
@@ -77,3 +80,45 @@ class CheckQuestion(models.Model):
 
     def __str__(self) -> str:
         return f"{self.topic.title} の確認問題 {self.order}"
+
+
+def topic_image_path(instance: "TopicImage", filename: str) -> str:
+    """保存するファイル名は推測できない名前にする（元のファイル名は使わない）。"""
+    ext = Path(filename).suffix.lower()
+    return f"topic-images/{instance.topic_id}/{uuid.uuid4().hex}{ext}"
+
+
+class TopicImage(models.Model):
+    """テーマの図。本文からは ![説明](image:番号) で参照する。
+
+    ファイルは公開の URL では配らず、権限を確かめる API（/api/v1/topic-images/{id}/）からだけ配る。
+    """
+
+    CONTENT_TYPES = {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+    }
+
+    topic = models.ForeignKey(
+        Topic, on_delete=models.CASCADE, related_name="images", verbose_name="テーマ"
+    )
+    file = models.ImageField("画像", upload_to=topic_image_path)
+    alt = models.CharField("説明", max_length=100)
+    created_at = models.DateTimeField("作成日時", auto_now_add=True)
+    updated_at = models.DateTimeField("更新日時", auto_now=True)
+
+    class Meta:
+        verbose_name = "図"
+        verbose_name_plural = "図"
+        ordering = ("topic", "id")
+
+    def __str__(self) -> str:
+        return f"image:{self.pk} {self.alt}"
+
+    @property
+    def content_type(self) -> str:
+        return self.CONTENT_TYPES.get(
+            Path(self.file.name).suffix.lower(), "application/octet-stream"
+        )

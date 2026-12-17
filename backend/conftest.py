@@ -46,3 +46,9 @@ def auth_client(api_client):
         return api_client
 
     return _login
+
+
+@pytest.fixture(autouse=True)
+def _media_root(settings, tmp_path):
+    """テストで保存する画像は、一時フォルダに入れる（backend/media を汚さない）。"""
+    settings.MEDIA_ROOT = tmp_path / "media"

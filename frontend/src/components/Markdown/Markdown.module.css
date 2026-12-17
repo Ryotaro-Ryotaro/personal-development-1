@@ -83,13 +83,3 @@
   border-left: 4px solid var(--gray-2);
   color: var(--gray-6);
 }
-
-.figure {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--space-8);
-  border: var(--border);
-  border-radius: var(--radius);
-  color: var(--gray-6);
-}

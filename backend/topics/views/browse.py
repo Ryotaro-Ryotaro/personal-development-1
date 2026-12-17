@@ -1,6 +1,8 @@
 """閲覧用の API（ログインした全員）。下書きは管理者にだけ見せる。"""
 
+from django.http import FileResponse
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.response import Response
@@ -8,7 +10,7 @@ from rest_framework.views import APIView
 
 from catalog.models import Unit
 
-from ..models import Topic
+from ..models import Topic, TopicImage
 from ..serializers import TopicDetailSerializer, UnitDetailSerializer
 
 
@@ -31,5 +33,19 @@ class TopicDetailView(generics.RetrieveAPIView):
         return (
             Topic.objects.visible_to(self.request.user)
             .select_related("unit__subject")
-            .prefetch_related("questions")
+            .prefetch_related("questions", "images")
         )
+
+
+class TopicImageView(APIView):
+    """図の画像そのもの。そのテーマを見られる人にだけ配る（下書きのテーマの図は管理者だけ）。"""
+
+    @extend_schema(responses={(200, "image/*"): OpenApiTypes.BINARY})
+    def get(self, request, pk: int):
+        image = get_object_or_404(
+            TopicImage.objects.filter(topic__in=Topic.objects.visible_to(request.user)), pk=pk
+        )
+        response = FileResponse(image.file.open("rb"), content_type=image.content_type)
+        # ログインした人だけの画像なので、共有のキャッシュ（プロキシなど）には残さない
+        response["Cache-Control"] = "private, max-age=3600"
+        return response

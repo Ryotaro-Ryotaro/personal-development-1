@@ -1,9 +1,15 @@
 import { render } from '@testing-library/react'
 
+import { Providers } from '../../app/providers'
+import { mockApi } from '../../test/server'
 import { Markdown } from './Markdown'
 
 function html(markdown: string) {
-  return render(<Markdown source={markdown} />).container
+  return render(
+    <Providers>
+      <Markdown source={markdown} />
+    </Providers>,
+  ).container
 }
 
 test('見出し・リスト・表・太字を表示する', () => {
@@ -60,6 +66,7 @@ test('危険な HTML とリンクを取り除く', () => {
 })
 
 test('図は image:番号 だけを出し、外の画像は読み込まない', () => {
+  mockApi({})
   const container = html('![グラフ](image:12)\n\n![外](https://example.com/x.png)')
 
   expect(container.querySelector('[role="img"]')).toHaveAttribute('aria-label', 'グラフ')

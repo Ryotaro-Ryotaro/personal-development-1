@@ -4,7 +4,7 @@ from rest_framework import serializers
 from catalog.models import Unit
 from catalog.serializers import SubjectRefSerializer
 
-from .models import CheckQuestion, Topic
+from .models import CheckQuestion, Topic, TopicImage
 
 
 class UnitRefSerializer(serializers.ModelSerializer):
@@ -40,12 +40,19 @@ class CheckQuestionSerializer(serializers.ModelSerializer):
         fields = ("id", "order", "question", "answer")
 
 
+class TopicImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TopicImage
+        fields = ("id", "alt")
+
+
 class TopicDetailSerializer(serializers.ModelSerializer):
     """テーマのページ。パンくず用の教科と単元を含める。"""
 
     unit = UnitRefSerializer()
     subject = SubjectRefSerializer(source="unit.subject")
     questions = CheckQuestionSerializer(many=True)
+    images = TopicImageSerializer(many=True)
 
     class Meta:
         model = Topic
@@ -59,4 +66,5 @@ class TopicDetailSerializer(serializers.ModelSerializer):
             "unit",
             "subject",
             "questions",
+            "images",
         )

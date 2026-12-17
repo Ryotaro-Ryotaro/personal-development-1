@@ -2,7 +2,7 @@ import factory
 from django.utils import timezone
 
 from catalog.tests.factories import UnitFactory
-from topics.models import CheckQuestion, Topic
+from topics.models import CheckQuestion, Topic, TopicImage
 
 
 class TopicFactory(factory.django.DjangoModelFactory):
@@ -31,3 +31,12 @@ class CheckQuestionFactory(factory.django.DjangoModelFactory):
     order = factory.Sequence(lambda n: n)
     question = "$3x - 6 = 0$ を解け。"
     answer = "$x = 2$。両辺に $6$ を足して $3$ で割る。"
+
+
+class TopicImageFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = TopicImage
+
+    topic = factory.SubFactory(TopicFactory)
+    file = factory.django.ImageField(format="PNG", filename="zu.png", width=16, height=16)
+    alt = "テスト用の図"

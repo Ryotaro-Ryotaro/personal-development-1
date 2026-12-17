@@ -209,6 +209,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/topic-images/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description 図の画像そのもの。そのテーマを見られる人にだけ配る（下書きのテーマの図は管理者だけ）。 */
+        get: operations["topic_images_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/topics/{id}/": {
         parameters: {
             query?: never;
@@ -374,6 +391,12 @@ export interface components {
             unit: components["schemas"]["UnitRef"];
             subject: components["schemas"]["SubjectRef"];
             questions: components["schemas"]["CheckQuestion"][];
+            images: components["schemas"]["TopicImage"][];
+        };
+        TopicImage: {
+            readonly id: number;
+            /** 説明 */
+            alt: string;
         };
         /** @description 単元のページのテーマの一覧。 */
         TopicSummary: {
@@ -722,6 +745,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubjectDetail"];
+                };
+            };
+        };
+    };
+    topic_images_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
                 };
             };
         };
