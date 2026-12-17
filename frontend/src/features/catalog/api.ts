@@ -10,6 +10,9 @@ export function useSubject(id: string) {
   })
 }
 
-export function useUnit(id: string) {
-  return useQuery({ queryKey: ['unit', id], queryFn: () => api<UnitDetail>(`/units/${id}/`) })
+export function useUnit(id: string, ordering: '' | 'stars' = '') {
+  return useQuery({
+    queryKey: ['unit', id, ordering],
+    queryFn: () => api<UnitDetail>(`/units/${id}/${ordering ? `?ordering=${ordering}` : ''}`),
+  })
 }

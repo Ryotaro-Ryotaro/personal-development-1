@@ -8,6 +8,7 @@ import { DraftBadge } from '../../../components/StatusBadge/StatusBadge'
 import { formatDateTime } from '../../../lib/date'
 import { useTopic } from '../api'
 import { CheckQuestions } from '../components/CheckQuestions'
+import { StarButton } from '../components/StarButton'
 import styles from './TopicPage.module.css'
 
 export function TopicPage() {
@@ -36,6 +37,7 @@ export function TopicPage() {
               </time>
             </span>
           )}
+          <StarButton topic={topic} />
         </div>
       </header>
       <Markdown source={topic.body ?? ''} />

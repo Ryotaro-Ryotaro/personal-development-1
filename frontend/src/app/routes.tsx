@@ -16,7 +16,9 @@ import { UnitPage } from '../features/catalog/pages/UnitPage'
 import { EditorListPage } from '../features/editor/pages/EditorListPage'
 import { EditorPage } from '../features/editor/pages/EditorPage'
 import { HomePage } from '../features/home/pages/HomePage'
+import { SearchPage } from '../features/search/pages/SearchPage'
 import { SettingsPage } from '../features/settings/pages/SettingsPage'
+import { StarsPage } from '../features/stars/pages/StarsPage'
 import { TopicPage } from '../features/topics/pages/TopicPage'
 
 /** URL と画面の対応表。テストでも同じ表を使う。 */
@@ -39,6 +41,8 @@ export const routes: RouteObject[] = [
           { path: '/subjects/:id', element: <SubjectPage /> },
           { path: '/units/:id', element: <UnitPage /> },
           { path: '/topics/:id', element: <TopicPage /> },
+          { path: '/search', element: <SearchPage /> },
+          { path: '/stars', element: <StarsPage /> },
           { path: '/settings', element: <SettingsPage /> },
           {
             element: <RequireStaff />,
