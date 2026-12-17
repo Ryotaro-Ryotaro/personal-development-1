@@ -1,1 +1,1 @@
-【tangen】招待のお知らせ
+{% autoescape off %}【tangen】招待のお知らせ{% endautoescape %}
