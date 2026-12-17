@@ -13,11 +13,11 @@ function IconLink({ to, label, icon }: { to: string; label: string; icon: IconNa
   )
 }
 
-export function Header() {
+export function Header({ wide = false }: { wide?: boolean }) {
   const user = useCurrentUser()
   return (
     <header className={styles.header}>
-      <div className={styles.inner}>
+      <div className={wide ? `${styles.inner} ${styles.wide}` : styles.inner}>
         <Link to="/" className={styles.brand}>
           tangen
         </Link>

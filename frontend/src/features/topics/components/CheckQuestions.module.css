@@ -25,6 +25,10 @@
   border-bottom: var(--border);
 }
 
+.item:last-child {
+  border-bottom: none;
+}
+
 .number {
   font-size: var(--text-sm);
   line-height: var(--leading-sm);

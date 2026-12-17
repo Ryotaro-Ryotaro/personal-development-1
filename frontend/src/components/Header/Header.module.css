@@ -13,6 +13,11 @@
   padding: 0 var(--space-2);
 }
 
+/* 編集画面など本文の枠が広いページでは、ヘッダーも同じ幅にして端をそろえる */
+.wide {
+  max-width: var(--wide-width);
+}
+
 .brand {
   font-size: var(--text-lg);
   line-height: var(--leading-lg);
