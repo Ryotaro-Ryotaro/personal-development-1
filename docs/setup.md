@@ -68,7 +68,16 @@ npm test
 npm run build
 ```
 
-## 5. 困ったとき
+## 5. API の型を作り直す
+
+バックエンドの API を変えたら、フロントの型（`frontend/src/api/schema.d.ts`）を作り直してコミットする。
+
+```bash
+cd frontend
+npm run gen:api
+```
+
+## 6. 困ったとき
 
 - **DB を最初から作り直したい**: `docker compose down -v` でデータごと消し、`docker compose up -d`、`uv run python manage.py migrate`、`uv run python manage.py seed`
 - **runserver が「connection refused」で止まる**: PostgreSQL が動いていない。`docker compose ps` で `db` が動いているか確かめる
