@@ -3,6 +3,7 @@
 環境ごとに違う値はすべて環境変数（.env）から読む。開発用は local.py、本番用は production.py。
 """
 
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -27,6 +28,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "corsheaders",
     "drf_spectacular",
+    "rest_framework_simplejwt.token_blacklist",
     # このアプリ
     "core",
     "accounts",
@@ -105,7 +107,15 @@ CORS_ALLOWED_ORIGINS: list[str] = env.list("CORS_ALLOWED_ORIGINS", default=[])
 REST_FRAMEWORK = {
     # ログインしていない人には何も見せない（API ごとに緩めるときは明示する）
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
-    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ],
+    # 回数制限（ScopedRateThrottle）。ログインしていなければ IP ごと、していれば人ごとに数える
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "10/min",
+        "password_reset": "10/min",
+        "comment": "10/min",
+    },
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     # ページ分けは、決めた 3 つの一覧（検索、スター、編集の一覧）だけで個別に指定する
     "DEFAULT_PAGINATION_CLASS": None,
@@ -117,3 +127,17 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
 }
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    # リフレッシュのたびに新しいリフレッシュトークンを出し、古いものは使えなくする
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
+
+# リフレッシュトークンを入れる Cookie。JavaScript からは読めない（httpOnly）
+REFRESH_COOKIE_NAME = "refresh_token"
+REFRESH_COOKIE_PATH = "/api/v1/auth/"
+REFRESH_COOKIE_SECURE = env.bool("REFRESH_COOKIE_SECURE", default=True)

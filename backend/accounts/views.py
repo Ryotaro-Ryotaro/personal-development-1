@@ -1,0 +1,104 @@
+from django.conf import settings
+from django.contrib.auth import authenticate
+from django.contrib.auth.models import update_last_login
+from drf_spectacular.utils import extend_schema
+from rest_framework import status
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
+
+from .models import User
+from .serializers import AccessTokenSerializer, LoginSerializer, MeSerializer
+from .tokens import delete_refresh_cookie, issue_tokens, set_refresh_cookie
+
+LOGIN_FAILED = "メールアドレスかパスワードが違います。"
+SESSION_EXPIRED = "ログインの有効期限が切れました。もう一度ログインしてください。"
+
+
+class LoginView(APIView):
+    """メールアドレスとパスワードでログインする。"""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
+
+    @extend_schema(request=LoginSerializer, responses=AccessTokenSerializer)
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = authenticate(
+            request,
+            email=serializer.validated_data["email"].strip().lower(),
+            password=serializer.validated_data["password"],
+        )
+        # アカウントがないのか、パスワードが違うのか、停止中なのかは区別しない
+        if user is None:
+            return Response({"detail": LOGIN_FAILED}, status=status.HTTP_400_BAD_REQUEST)
+
+        access, refresh = issue_tokens(user)
+        update_last_login(None, user)
+        response = Response({"access": access, "user": MeSerializer(user).data})
+        set_refresh_cookie(response, refresh)
+        return response
+
+
+class RefreshView(APIView):
+    """Cookie のリフレッシュトークンで、新しいアクセストークンを出す。"""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    @extend_schema(request=None, responses=AccessTokenSerializer)
+    def post(self, request):
+        raw = request.COOKIES.get(settings.REFRESH_COOKIE_NAME)
+        user = None
+        if raw:
+            try:
+                old = RefreshToken(raw)
+                user = User.objects.filter(pk=old.payload.get("user_id"), is_active=True).first()
+                if user is not None:
+                    # 使ったリフレッシュトークンは使えなくし、新しいものを出す
+                    old.blacklist()
+            except TokenError:
+                user = None
+
+        if user is None:
+            response = Response({"detail": SESSION_EXPIRED}, status=status.HTTP_401_UNAUTHORIZED)
+            delete_refresh_cookie(response)
+            return response
+
+        access, refresh = issue_tokens(user)
+        response = Response({"access": access, "user": MeSerializer(user).data})
+        set_refresh_cookie(response, refresh)
+        return response
+
+
+class LogoutView(APIView):
+    """リフレッシュトークンを使えなくし、Cookie を消す。"""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    @extend_schema(request=None, responses={204: None})
+    def post(self, request):
+        raw = request.COOKIES.get(settings.REFRESH_COOKIE_NAME)
+        if raw:
+            try:
+                RefreshToken(raw).blacklist()
+            except TokenError:
+                pass
+        response = Response(status=status.HTTP_204_NO_CONTENT)
+        delete_refresh_cookie(response)
+        return response
+
+
+class MeView(APIView):
+    """自分の情報。"""
+
+    @extend_schema(responses=MeSerializer)
+    def get(self, request):
+        return Response(MeSerializer(request.user).data)
