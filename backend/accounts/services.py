@@ -1,9 +1,10 @@
-"""アカウントの手続き（招待、パスワードの設定と再設定）。"""
+"""アカウントの手続き（招待、パスワードの設定・再設定・変更、アカウントの削除）。"""
 
 from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
@@ -77,3 +78,25 @@ def set_password_from_link(uidb64: str, token: str, new_password: str) -> User:
     user.save(update_fields=["password", "updated_at"])
     revoke_all_refresh_tokens(user)
     return user
+
+
+def change_password(user: User, current_password: str, new_password: str) -> None:
+    """今のパスワードを確かめてから、新しいパスワードにする。ほかの端末のログインは切る。"""
+    if not user.check_password(current_password):
+        raise ValidationError("今のパスワードが違います。", code="wrong_password")
+    validate_password(new_password, user)
+    user.set_password(new_password)
+    user.save(update_fields=["password", "updated_at"])
+    revoke_all_refresh_tokens(user)
+
+
+@transaction.atomic
+def delete_account(user: User) -> None:
+    """アカウントを削除する。本人の削除（設定画面）も管理画面からの削除も、必ずここを通す。
+
+    消すもの（requirements.md 3-6）: アカウント、その人のスター、その人のコメント。
+    返信が付いているコメントは「削除されたコメント」として表示だけ残す。
+    スターとコメントの後始末は、それぞれの機能を作るときにここへ足す（#31、#35）。
+    """
+    revoke_all_refresh_tokens(user)
+    user.delete()

@@ -1,16 +1,15 @@
-import { Button } from '../../../components/Button/Button'
-import { useCurrentUser, useLogout } from '../../auth/hooks'
+import { Link } from 'react-router'
+
+import { PageLayout } from '../../../components/PageLayout/PageLayout'
+import { useCurrentUser } from '../../auth/hooks'
 
 export function HomePage() {
   const user = useCurrentUser()
-  const logout = useLogout()
   return (
-    <main>
+    <PageLayout>
       <h1>tangen</h1>
       <p>{user.display_name} さん</p>
-      <Button variant="text" onClick={() => void logout()}>
-        ログアウト
-      </Button>
-    </main>
+      <Link to="/settings">設定</Link>
+    </PageLayout>
   )
 }

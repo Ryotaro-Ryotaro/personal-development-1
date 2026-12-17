@@ -14,12 +14,19 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from .models import User
 from .serializers import (
     AccessTokenSerializer,
+    ChangePasswordSerializer,
+    DeleteAccountSerializer,
     LoginSerializer,
     MeSerializer,
     PasswordResetRequestSerializer,
     SetPasswordFromLinkSerializer,
 )
-from .services import send_password_reset, set_password_from_link
+from .services import (
+    change_password,
+    delete_account,
+    send_password_reset,
+    set_password_from_link,
+)
 from .tokens import delete_refresh_cookie, issue_tokens, set_refresh_cookie
 
 LOGIN_FAILED = "メールアドレスかパスワードが違います。"
@@ -105,11 +112,69 @@ class LogoutView(APIView):
 
 
 class MeView(APIView):
-    """自分の情報。"""
+    """自分の情報と、表示名の変更。"""
 
     @extend_schema(responses=MeSerializer)
     def get(self, request):
         return Response(MeSerializer(request.user).data)
+
+    @extend_schema(request=MeSerializer, responses=MeSerializer)
+    def patch(self, request):
+        serializer = MeSerializer(request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+
+class ChangePasswordView(APIView):
+    """今のパスワードを確かめてから変える。この端末はログインしたままにする。"""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
+
+    @extend_schema(request=ChangePasswordSerializer, responses=AccessTokenSerializer)
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            change_password(
+                request.user,
+                serializer.validated_data["current_password"],
+                serializer.validated_data["new_password"],
+            )
+        except DjangoValidationError as error:
+            field = (
+                "current_password"
+                if getattr(error, "code", None) == "wrong_password"
+                else "new_password"
+            )
+            return Response({field: error.messages}, status=status.HTTP_400_BAD_REQUEST)
+
+        # ほかの端末のログインは切れたので、この端末には新しいトークンを出す
+        access, refresh = issue_tokens(request.user)
+        response = Response({"access": access, "user": MeSerializer(request.user).data})
+        set_refresh_cookie(response, refresh)
+        return response
+
+
+class DeleteAccountView(APIView):
+    """パスワードを入れ直して、自分のアカウントを削除する。"""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
+
+    @extend_schema(request=DeleteAccountSerializer, responses={204: None})
+    def post(self, request):
+        serializer = DeleteAccountSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if not request.user.check_password(serializer.validated_data["password"]):
+            return Response(
+                {"password": ["パスワードが違います。"]}, status=status.HTTP_400_BAD_REQUEST
+            )
+        delete_account(request.user)
+        response = Response(status=status.HTTP_204_NO_CONTENT)
+        delete_refresh_cookie(response)
+        return response
 
 
 class _SetPasswordFromLinkView(APIView):

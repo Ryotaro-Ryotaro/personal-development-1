@@ -18,4 +18,6 @@ urlpatterns = [
         name="password-reset-confirm",
     ),
     path("me/", views.MeView.as_view(), name="me"),
+    path("me/password/", views.ChangePasswordView.as_view(), name="me-password"),
+    path("me/delete/", views.DeleteAccountView.as_view(), name="me-delete"),
 ]
