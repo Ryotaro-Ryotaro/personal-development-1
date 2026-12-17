@@ -106,6 +106,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/comments/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description 自分のコメントの編集と削除。管理者は誰のコメントでも削除できる。 */
+        delete: operations["comments_destroy"];
+        options?: never;
+        head?: never;
+        /** @description 自分のコメントの編集と削除。管理者は誰のコメントでも削除できる。 */
+        patch: operations["comments_partial_update"];
+        trace?: never;
+    };
     "/api/v1/editor/images/{id}/": {
         parameters: {
             query?: never;
@@ -348,6 +366,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/topics/{id}/comments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description テーマのコメントと返信（どちらも古い順）。ログインした全員が読み書きできる。 */
+        get: operations["topics_comments_list"];
+        put?: never;
+        /** @description テーマのコメントと返信（どちらも古い順）。ログインした全員が読み書きできる。 */
+        post: operations["topics_comments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/topics/{id}/star/": {
         parameters: {
             query?: never;
@@ -404,6 +440,35 @@ export interface components {
             question: string;
             /** 解答と解説 */
             answer: string;
+        };
+        /** @description コメント 1 件。書いた人は表示名だけを返す（メールアドレスや id は返さない）。 */
+        Comment: {
+            readonly id: number;
+            readonly author_name: string | null;
+            /** 本文 */
+            body?: string;
+            /**
+             * 削除済み
+             * @description 返信が付いているので「削除されたコメント」と表示だけ残す
+             */
+            is_deleted?: boolean;
+            /**
+             * 作成日時
+             * Format: date-time
+             */
+            readonly created_at: string;
+            /**
+             * 最後に編集した日時
+             * Format: date-time
+             */
+            edited_at?: string | null;
+            readonly is_mine: boolean;
+            readonly can_delete: boolean;
+            readonly replies: components["schemas"]["Reply"][];
+        };
+        CommentCreateRequest: {
+            body: string;
+            parent?: number | null;
         };
         DeleteAccountRequest: {
             password: string;
@@ -539,9 +604,36 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        PatchedCommentBodyRequest: {
+            body?: string;
+        };
         PatchedMeRequest: {
             /** 表示名 */
             display_name?: string;
+        };
+        /** @description コメント 1 件。書いた人は表示名だけを返す（メールアドレスや id は返さない）。 */
+        Reply: {
+            readonly id: number;
+            readonly author_name: string | null;
+            /** 本文 */
+            body?: string;
+            /**
+             * 削除済み
+             * @description 返信が付いているので「削除されたコメント」と表示だけ残す
+             */
+            is_deleted?: boolean;
+            /**
+             * 作成日時
+             * Format: date-time
+             */
+            readonly created_at: string;
+            /**
+             * 最後に編集した日時
+             * Format: date-time
+             */
+            edited_at?: string | null;
+            readonly is_mine: boolean;
+            readonly can_delete: boolean;
         };
         SetPasswordFromLinkRequest: {
             uid: string;
@@ -845,6 +937,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccessToken"];
+                };
+            };
+        };
+    };
+    comments_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    comments_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCommentBodyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCommentBodyRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCommentBodyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reply"];
                 };
             };
         };
@@ -1257,6 +1396,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TopicDetail"];
+                };
+            };
+        };
+    };
+    topics_comments_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"][];
+                };
+            };
+        };
+    };
+    topics_comments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CommentCreateRequest"];
+                "multipart/form-data": components["schemas"]["CommentCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reply"];
                 };
             };
         };
