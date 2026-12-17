@@ -106,6 +106,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/editor/topics/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description テーマの一覧（下書きを含む。新しく直した順、20 件ずつ）と作成。 */
+        get: operations["editor_topics_list"];
+        put?: never;
+        /** @description テーマの一覧（下書きを含む。新しく直した順、20 件ずつ）と作成。 */
+        post: operations["editor_topics_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/editor/topics/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description テーマの取得・保存・削除。確認問題はまとめて送り、まとめて置き換える。 */
+        get: operations["editor_topics_retrieve"];
+        /** @description テーマの取得・保存・削除。確認問題はまとめて送り、まとめて置き換える。 */
+        put: operations["editor_topics_update"];
+        post?: never;
+        /** @description テーマの取得・保存・削除。確認問題はまとめて送り、まとめて置き換える。 */
+        delete: operations["editor_topics_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fields/": {
         parameters: {
             query?: never;
@@ -285,6 +322,72 @@ export interface components {
         DeleteAccountRequest: {
             password: string;
         };
+        EditorQuestionRequest: {
+            question: string;
+            answer: string;
+        };
+        EditorTopic: {
+            readonly id: number;
+            unit: components["schemas"]["UnitRef"];
+            subject: components["schemas"]["SubjectRef"];
+            /** テーマ名 */
+            title: string;
+            /**
+             * 並び順
+             * @description 小さいほど先に並ぶ
+             */
+            order?: number;
+            /** 本文 */
+            body?: string;
+            /** 状態 */
+            status?: components["schemas"]["StatusEnum"];
+            /**
+             * 初めて公開した日時
+             * Format: date-time
+             */
+            published_at?: string | null;
+            /**
+             * 最終更新日時
+             * Format: date-time
+             */
+            content_updated_at?: string | null;
+            /**
+             * 更新日時
+             * Format: date-time
+             */
+            readonly updated_at: string;
+            questions: components["schemas"]["CheckQuestion"][];
+            images: components["schemas"]["TopicImage"][];
+        };
+        EditorTopicList: {
+            readonly id: number;
+            /** テーマ名 */
+            title: string;
+            /** 状態 */
+            status?: components["schemas"]["StatusEnum"];
+            unit: components["schemas"]["UnitRef"];
+            subject: components["schemas"]["SubjectRef"];
+            /**
+             * 更新日時
+             * Format: date-time
+             */
+            readonly updated_at: string;
+            /**
+             * 最終更新日時
+             * Format: date-time
+             */
+            content_updated_at?: string | null;
+        };
+        EditorTopicWriteRequest: {
+            unit: number;
+            title: string;
+            /** @default 0 */
+            order: number;
+            /** @default  */
+            body: string;
+            status: components["schemas"]["StatusEnum"];
+            questions?: components["schemas"]["EditorQuestionRequest"][];
+        };
         Field: {
             readonly id: number;
             /** 分野名 */
@@ -309,6 +412,21 @@ export interface components {
              * @description 管理画面と編集画面を使えて、コメントの知らせを受け取る
              */
             readonly is_staff: boolean;
+        };
+        PaginatedEditorTopicListList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["EditorTopicList"][];
         };
         PasswordResetRequestRequest: {
             /** Format: email */
@@ -589,6 +707,124 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AccessToken"];
                 };
+            };
+        };
+    };
+    editor_topics_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                status?: "draft" | "published";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedEditorTopicListList"];
+                };
+            };
+        };
+    };
+    editor_topics_create: {
+        parameters: {
+            query?: {
+                status?: "draft" | "published";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditorTopicWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EditorTopicWriteRequest"];
+                "multipart/form-data": components["schemas"]["EditorTopicWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditorTopic"];
+                };
+            };
+        };
+    };
+    editor_topics_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditorTopic"];
+                };
+            };
+        };
+    };
+    editor_topics_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditorTopicWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EditorTopicWriteRequest"];
+                "multipart/form-data": components["schemas"]["EditorTopicWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditorTopic"];
+                };
+            };
+        };
+    };
+    editor_topics_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
