@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fields/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description 分野の一覧（新しい順）。 */
+        get: operations["fields_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/": {
         parameters: {
             query?: never;
@@ -158,6 +175,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/subjects/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description 教科の一覧（単元の一覧を含む）。ページ分けはしない。 */
+        get: operations["subjects_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subjects/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description 教科と単元の一覧。単元ごとに、その人が見られるテーマの数を付ける。 */
+        get: operations["subjects_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/topics/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description テーマ（学習ページ）。下書きは管理者以外には 404。 */
+        get: operations["topics_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description 単元と、その単元のテーマの一覧。 */
+        get: operations["units_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -171,8 +256,22 @@ export interface components {
             current_password: string;
             new_password: string;
         };
+        CheckQuestion: {
+            readonly id: number;
+            /** 並び順 */
+            order?: number;
+            /** 問題 */
+            question: string;
+            /** 解答と解説 */
+            answer: string;
+        };
         DeleteAccountRequest: {
             password: string;
+        };
+        Field: {
+            readonly id: number;
+            /** 分野名 */
+            name: string;
         };
         LoginRequest: {
             /** Format: email */
@@ -206,6 +305,110 @@ export interface components {
             uid: string;
             token: string;
             new_password: string;
+        };
+        /**
+         * @description * `draft` - 下書き
+         *     * `published` - 公開
+         * @enum {string}
+         */
+        StatusEnum: "draft" | "published";
+        /** @description ホームの教科の一覧。クリックで開く単元の一覧も含める。 */
+        Subject: {
+            readonly id: number;
+            /** 教科名 */
+            name: string;
+            /** 回生 */
+            year_level: number;
+            /** 学期 */
+            term: components["schemas"]["TermEnum"];
+            term_label: string;
+            field: components["schemas"]["Field"];
+            units: components["schemas"]["UnitSummary"][];
+        };
+        /** @description ホームの教科の一覧。クリックで開く単元の一覧も含める。 */
+        SubjectDetail: {
+            readonly id: number;
+            /** 教科名 */
+            name: string;
+            /** 回生 */
+            year_level: number;
+            /** 学期 */
+            term: components["schemas"]["TermEnum"];
+            term_label: string;
+            field: components["schemas"]["Field"];
+            units: components["schemas"]["UnitWithTopicCount"][];
+        };
+        /** @description パンくずに使う教科。 */
+        SubjectRef: {
+            readonly id: number;
+            /** 教科名 */
+            name: string;
+        };
+        /**
+         * @description * `first` - 前期
+         *     * `second` - 後期
+         *     * `full_year` - 通年
+         *     * `intensive` - 集中
+         * @enum {string}
+         */
+        TermEnum: "first" | "second" | "full_year" | "intensive";
+        /** @description テーマのページ。パンくず用の教科と単元を含める。 */
+        TopicDetail: {
+            readonly id: number;
+            /** テーマ名 */
+            title: string;
+            /** 本文 */
+            body?: string;
+            /** 状態 */
+            status?: components["schemas"]["StatusEnum"];
+            /**
+             * 初めて公開した日時
+             * Format: date-time
+             */
+            published_at?: string | null;
+            /**
+             * 最終更新日時
+             * Format: date-time
+             */
+            content_updated_at?: string | null;
+            unit: components["schemas"]["UnitRef"];
+            subject: components["schemas"]["SubjectRef"];
+            questions: components["schemas"]["CheckQuestion"][];
+        };
+        UnitDetail: {
+            readonly id: number;
+            /** 単元名 */
+            title: string;
+            subject: components["schemas"]["SubjectRef"];
+            readonly topics: {
+                [key: string]: unknown;
+            }[];
+        };
+        UnitRef: {
+            readonly id: number;
+            /** 単元名 */
+            title: string;
+        };
+        UnitSummary: {
+            readonly id: number;
+            /** 単元名 */
+            title: string;
+            /**
+             * 並び順
+             * @description 小さいほど先に並ぶ
+             */
+            order?: number;
+        };
+        UnitWithTopicCount: {
+            readonly id: number;
+            /** 単元名 */
+            title: string;
+            /**
+             * 並び順
+             * @description 小さいほど先に並ぶ
+             */
+            order?: number;
+            topic_count: number;
         };
     };
     responses: never;
@@ -350,6 +553,25 @@ export interface operations {
             };
         };
     };
+    fields_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Field"][];
+                };
+            };
+        };
+    };
     me_retrieve: {
         parameters: {
             query?: never;
@@ -439,6 +661,93 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccessToken"];
+                };
+            };
+        };
+    };
+    subjects_list: {
+        parameters: {
+            query?: {
+                /** @description 分野の id で絞り込む */
+                field?: number;
+                /** @description 回生で絞り込む */
+                year_level?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subject"][];
+                };
+            };
+        };
+    };
+    subjects_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectDetail"];
+                };
+            };
+        };
+    };
+    topics_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicDetail"];
+                };
+            };
+        };
+    };
+    units_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitDetail"];
                 };
             };
         };
