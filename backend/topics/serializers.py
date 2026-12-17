@@ -1,0 +1,60 @@
+from rest_framework import serializers
+
+from catalog.models import Unit
+from catalog.serializers import SubjectRefSerializer
+
+from .models import CheckQuestion, Topic
+
+
+class UnitRefSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Unit
+        fields = ("id", "title")
+
+
+class TopicSummarySerializer(serializers.ModelSerializer):
+    """単元のページのテーマの一覧。"""
+
+    class Meta:
+        model = Topic
+        fields = ("id", "title", "order", "status", "content_updated_at")
+
+
+class UnitDetailSerializer(serializers.ModelSerializer):
+    subject = SubjectRefSerializer()
+    topics = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Unit
+        fields = ("id", "title", "subject", "topics")
+
+    def get_topics(self, unit) -> list[dict]:
+        return TopicSummarySerializer(self.context["topics"], many=True).data
+
+
+class CheckQuestionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CheckQuestion
+        fields = ("id", "order", "question", "answer")
+
+
+class TopicDetailSerializer(serializers.ModelSerializer):
+    """テーマのページ。パンくず用の教科と単元を含める。"""
+
+    unit = UnitRefSerializer()
+    subject = SubjectRefSerializer(source="unit.subject")
+    questions = CheckQuestionSerializer(many=True)
+
+    class Meta:
+        model = Topic
+        fields = (
+            "id",
+            "title",
+            "body",
+            "status",
+            "published_at",
+            "content_updated_at",
+            "unit",
+            "subject",
+            "questions",
+        )
