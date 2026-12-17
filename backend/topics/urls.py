@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import browse, editor, stars
+from .views import browse, editor, news, stars
 
 urlpatterns = [
     path("units/<int:pk>/", browse.UnitDetailView.as_view(), name="unit-detail"),
@@ -8,6 +8,7 @@ urlpatterns = [
     path("topics/<int:pk>/star/", stars.StarView.as_view(), name="topic-star"),
     path("stars/", stars.StarListView.as_view(), name="star-list"),
     path("search/", stars.SearchView.as_view(), name="search"),
+    path("home/news/", news.NewsView.as_view(), name="home-news"),
     path("topic-images/<int:pk>/", browse.TopicImageView.as_view(), name="topic-image"),
     path("editor/topics/", editor.EditorTopicListView.as_view(), name="editor-topic-list"),
     path(
