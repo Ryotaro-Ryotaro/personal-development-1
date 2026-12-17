@@ -130,6 +130,8 @@ export const testUnit = {
       order: 1,
       status: 'published',
       content_updated_at: '2026-12-01T03:00:00Z',
+      star_count: 1,
+      starred: false,
     },
     {
       id: 1001,
@@ -137,6 +139,8 @@ export const testUnit = {
       order: 2,
       status: 'published',
       content_updated_at: '2026-12-14T05:30:00Z',
+      star_count: 5,
+      starred: true,
     },
   ],
 }
@@ -154,6 +158,9 @@ export const testTopic = {
     { id: 1, order: 1, question: '$3x - 6 = 0$ を解け。', answer: '$x = 2$。' },
     { id: 2, order: 2, question: '$5x + 10 = 0$ を解け。', answer: '$x = -2$。' },
   ],
+  images: [],
+  star_count: 3,
+  starred: false,
 }
 
 /** 教科・単元・テーマのページを開くのに要る API。 */
@@ -176,4 +183,22 @@ export const testEditorTopic = {
   updated_at: '2026-12-17T01:00:00Z',
   questions: [{ id: 1, order: 1, question: '$3x = 6$ を解け。', answer: '$x = 2$' }],
   images: [],
+}
+
+export function topicListPage(titles: string[], extra: { next?: string | null } = {}) {
+  return {
+    count: titles.length,
+    next: extra.next ?? null,
+    previous: null,
+    results: titles.map((title, i) => ({
+      id: 3000 + i,
+      title,
+      status: 'published',
+      content_updated_at: '2026-12-10T00:00:00Z',
+      unit: { id: 101, title: '方程式の基本' },
+      subject: { id: 11, name: '線形代数学' },
+      star_count: i,
+      starred: true,
+    })),
+  }
 }
