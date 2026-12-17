@@ -375,14 +375,30 @@ export interface components {
             subject: components["schemas"]["SubjectRef"];
             questions: components["schemas"]["CheckQuestion"][];
         };
+        /** @description 単元のページのテーマの一覧。 */
+        TopicSummary: {
+            readonly id: number;
+            /** テーマ名 */
+            title: string;
+            /**
+             * 並び順
+             * @description 小さいほど先に並ぶ
+             */
+            order?: number;
+            /** 状態 */
+            status?: components["schemas"]["StatusEnum"];
+            /**
+             * 最終更新日時
+             * Format: date-time
+             */
+            content_updated_at?: string | null;
+        };
         UnitDetail: {
             readonly id: number;
             /** 単元名 */
             title: string;
             subject: components["schemas"]["SubjectRef"];
-            readonly topics: {
-                [key: string]: unknown;
-            }[];
+            readonly topics: components["schemas"]["TopicSummary"][];
         };
         UnitRef: {
             readonly id: number;

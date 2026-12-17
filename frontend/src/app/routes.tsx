@@ -7,8 +7,11 @@ import { InvitePage } from '../features/auth/pages/InvitePage'
 import { LoginPage } from '../features/auth/pages/LoginPage'
 import { PasswordResetConfirmPage } from '../features/auth/pages/PasswordResetConfirmPage'
 import { PasswordResetRequestPage } from '../features/auth/pages/PasswordResetRequestPage'
+import { SubjectPage } from '../features/catalog/pages/SubjectPage'
+import { UnitPage } from '../features/catalog/pages/UnitPage'
 import { HomePage } from '../features/home/pages/HomePage'
 import { SettingsPage } from '../features/settings/pages/SettingsPage'
+import { TopicPage } from '../features/topics/pages/TopicPage'
 
 /** URL と画面の対応表。テストでも同じ表を使う。 */
 export const routes: RouteObject[] = [
@@ -27,6 +30,9 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { path: '/', element: <HomePage /> },
+          { path: '/subjects/:id', element: <SubjectPage /> },
+          { path: '/units/:id', element: <UnitPage /> },
+          { path: '/topics/:id', element: <TopicPage /> },
           { path: '/settings', element: <SettingsPage /> },
           { path: '*', element: <NotFound /> },
         ],
