@@ -15,4 +15,4 @@
 - [ ] PR のタイトルが Conventional Commits（feat: / fix: / docs: / chore:）
 - [ ] .env や API キーを含めていない
 - [ ] 設計を変えた場合は docs/ と CLAUDE.md も更新した
-- [ ] 権限や予算に関わる変更にはテストを書いた
+- [ ] 権限に関わる変更にはテストを書いた
