@@ -1,0 +1,53 @@
+from django import forms
+from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.contrib.auth.forms import UserChangeForm as BaseUserChangeForm
+
+from .models import User, normalize_email
+
+
+class UserCreationForm(forms.ModelForm):
+    """管理画面でのユーザーの作成。パスワードは入れず、招待メールで本人が設定する。"""
+
+    class Meta:
+        model = User
+        fields = ("email", "display_name")
+
+    def clean_email(self):
+        email = normalize_email(self.cleaned_data["email"])
+        if User.objects.filter(email=email).exists():
+            raise forms.ValidationError("このメールアドレスのユーザーはすでにいます。")
+        return email
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.set_unusable_password()
+        if commit:
+            user.save()
+        return user
+
+
+class UserChangeForm(BaseUserChangeForm):
+    class Meta:
+        model = User
+        fields = "__all__"
+
+
+@admin.register(User)
+class UserAdmin(BaseUserAdmin):
+    form = UserChangeForm
+    add_form = UserCreationForm
+
+    list_display = ("email", "display_name", "is_staff", "is_active", "created_at")
+    list_filter = ("is_staff", "is_active")
+    search_fields = ("email", "display_name")
+    ordering = ("email",)
+    readonly_fields = ("last_login", "last_home_seen_at", "created_at", "updated_at")
+
+    fieldsets = (
+        (None, {"fields": ("email", "display_name", "password")}),
+        ("権限", {"fields": ("is_active", "is_staff", "is_superuser")}),
+        ("記録", {"fields": ("last_login", "last_home_seen_at", "created_at", "updated_at")}),
+    )
+    add_fieldsets = ((None, {"classes": ("wide",), "fields": ("email", "display_name")}),)
+    filter_horizontal = ()
