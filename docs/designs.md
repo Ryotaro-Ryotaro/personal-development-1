@@ -97,7 +97,7 @@ volumes:
 | TanStack Query                            | API データの取得・キャッシュ・再取得（新着の掲示板の結果を覚えておくのにも使う）   | 週 2       |      |
 | React Hook Form、Zod、@hookform/resolvers | フォームと入力チェック                                                             | 週 2       |      |
 | openapi-typescript                        | Django の OpenAPI から TypeScript の型を自動生成する。API とフロントの型ずれを防ぐ | 週 2       |      |
-| material-symbols                          | Material Symbols のアイコンフォントを自分のサーバーから配信する（Google の CDN に頼らず、PWA でオフラインでも表示できる）。入れるときに公式の配布方法を確認する | 週 5       | 要   |
+| @material-symbols/svg-400                 | Material Symbols のアイコンを SVG で使う。使うアイコンだけを `components/Icon/icons.ts` で取り込むので、全アイコン入りのフォント（数 MB）を読み込まずに済み、PWA でもオフラインで表示できる（2026-12-17、フォント版の material-symbols から変更） | 週 5       | 要   |
 | react-markdown、remark-gfm、rehype-sanitize | 本文と確認問題の Markdown 表示。gfm で表、sanitize で危険な HTML を除去する       | 週 6       | 要   |
 | katex、remark-math、rehype-katex          | 数式（LaTeX）の表示と、編集画面での数式のエラーの検出                              | 週 6       | 要   |
 | vite-plugin-pwa                           | PWA（ホーム画面への追加、マニフェスト、Service Worker）                            | 週 10      | 要   |
@@ -225,7 +225,7 @@ frontend/
 │   │   │   └── Button.module.css
 │   │   ├── Header/
 │   │   ├── Breadcrumbs/     パンくず
-│   │   ├── Icon/            Material Symbols を出す部品
+│   │   ├── Icon/            Material Symbols の SVG を出す部品（使うアイコンは icons.ts に足す）
 │   │   ├── SortToggle/      標準の順／スターが多い順
 │   │   ├── Markdown/        Markdown + KaTeX の表示（sanitize もここ）
 │   │   └── AuthImage/       トークン付きで画像を取り、Blob の URL で表示

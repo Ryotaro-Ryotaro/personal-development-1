@@ -1,0 +1,23 @@
+.nav {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--gray-6);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item + .item::before {
+  content: '›';
+  padding: 0 var(--space-1);
+  color: var(--gray-4);
+}
+
+.item a {
+  color: inherit;
+}

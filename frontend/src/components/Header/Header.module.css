@@ -1,0 +1,46 @@
+.header {
+  border-bottom: var(--border);
+  background: var(--gray-0);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--content-width);
+  min-height: var(--space-8);
+  margin: 0 auto;
+  padding: 0 var(--space-2);
+}
+
+.brand {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-1);
+  /* アイコンの押せる範囲は広いが、右端は本文の右端にそろえる */
+  margin-right: calc(var(--space-1) * -1);
+}
+
+.iconLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius);
+  color: var(--gray-9);
+}
+
+.iconLink:hover {
+  background: var(--gray-1);
+}
+
+.iconLink:active {
+  background: var(--gray-2);
+}
