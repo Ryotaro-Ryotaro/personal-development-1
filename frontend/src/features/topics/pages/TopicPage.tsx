@@ -6,6 +6,7 @@ import { Markdown } from '../../../components/Markdown/Markdown'
 import { PageTitle } from '../../../components/PageTitle/PageTitle'
 import { DraftBadge } from '../../../components/StatusBadge/StatusBadge'
 import { formatDateTime } from '../../../lib/date'
+import { CommentSection } from '../../comments/components/CommentSection'
 import { useTopic } from '../api'
 import { CheckQuestions } from '../components/CheckQuestions'
 import { StarButton } from '../components/StarButton'
@@ -42,6 +43,7 @@ export function TopicPage() {
       </header>
       <Markdown source={topic.body ?? ''} />
       <CheckQuestions questions={topic.questions} />
+      <CommentSection topicId={topic.id} />
     </article>
   )
 }
