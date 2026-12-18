@@ -10,7 +10,11 @@ import type { Me } from './types'
 const BASE = '/api/v1'
 
 export type Session =
-  { status: 'loading' } | { status: 'anonymous' } | { status: 'authenticated'; user: Me }
+  | { status: 'loading' }
+  | { status: 'anonymous' }
+  | { status: 'authenticated'; user: Me }
+  // 起動時にサーバーへつながらなかった（オフライン）。ログインしているかどうか分からない
+  | { status: 'offline' }
 
 let accessToken: string | null = null
 let session: Session = { status: 'loading' }
@@ -44,6 +48,11 @@ export function endSession() {
 /** 自分の情報（表示名など）が変わったときに、ログインの状態にも反映する。 */
 export function updateSessionUser(user: Me) {
   if (session.status === 'authenticated') setSessionState({ status: 'authenticated', user })
+}
+
+/** オフラインからの再接続を試す前に、起動時の状態に戻す。 */
+export function retrySession() {
+  if (session.status === 'offline') setSessionState({ status: 'loading' })
 }
 
 /** テストのために最初の状態に戻す。 */
@@ -103,7 +112,9 @@ export function refreshSession(): Promise<Me | null> {
         startSession(data.access, data.user)
         return data.user
       } catch {
-        endSession()
+        // 通信できなかった（オフライン）。起動時ならログインの状態が分からないので offline にする。
+        // ログイン中に一時的に切れただけなら、ログインの状態はそのままにする
+        if (session.status === 'loading') setSessionState({ status: 'offline' })
         return null
       } finally {
         refreshing = null

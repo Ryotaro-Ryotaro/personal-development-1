@@ -104,6 +104,15 @@ volumes:
 
 PWA の Service Worker は画面のファイル（HTML、JS、CSS、フォント）だけをキャッシュし、API の応答と図の画像はキャッシュしない。ログアウトした後や、別の人が同じ端末を使ったときに、前の人のデータが残らないようにするため。
 
+PWA の設定は `vite.config.ts` の `VitePWA` にまとめる（2026-12-18、#38）。
+
+- manifest: 名前は Studia、`display: standalone`、白の背景。アイコンは 192px と 512px（`any`）、512px（`maskable`。形に切り抜かれても欠けないよう白で全面を塗る）、iPhone 用の 180px（`apple-touch-icon`）、タブ用の `favicon.svg`
+- アイコンは開発者が用意した画像の寸法と色から描き直したもの。`frontend/scripts/make_icons.py` で作り直せる（decisions/0011）
+- 新しい版は次に開いたときに自動で入れ替える（`registerType: 'autoUpdate'`）
+- 起動したときにサーバーへつながらなければ、ログイン画面ではなく「インターネットにつながっていません」と出し、つながったら読み込み直す
+- Service Worker は開発中（`npm run dev`）には動かない。確かめるときは `npm run build` と `npm run preview` を使う（docs/setup.md）
+- スマホの「ホーム画面に追加」は https が要るので、本番を作ってから確かめる（#42）
+
 TypeScript は 6.0 系に固定する。Vite の雛形は TypeScript 7 と oxlint を入れるが、ESLint の TypeScript 対応（typescript-eslint）が 6.0 までにしか対応していないため（2026-12 時点）。typescript-eslint が 7 に対応したら上げる。型チェックは `npm run typecheck`（`tsc -b`）で行う。
 
 API の型は `npm run gen:api` で作る（Django の OpenAPI のスキーマから `src/api/schema.d.ts` を作り、コミットする）。openapi-typescript は TypeScript 5 にしか対応していないので、package.json には入れず、このコマンドの中で `npx openapi-typescript@7` として呼ぶ。API を変えた PR では、このコマンドで型も作り直す。
