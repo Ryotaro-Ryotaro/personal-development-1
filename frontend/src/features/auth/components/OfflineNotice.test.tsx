@@ -5,7 +5,16 @@ import { vi } from 'vitest'
 import { renderApp } from '../../../test/render'
 import { homeApi, loggedIn, mockApi } from '../../../test/server'
 
-test('起動時にサーバーへつながらなければ、ログイン画面ではなくオフラインの案内を出す', async () => {
+function goOffline() {
+  vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+test('オフラインで起動したら、ログイン画面ではなくオフラインの案内を出す', async () => {
+  goOffline()
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))),
@@ -18,7 +27,17 @@ test('起動時にサーバーへつながらなければ、ログイン画面�
   expect(router.state.location.pathname).toBe('/')
 })
 
+test('サーバーが起動中のまま待ちきれなかったら「サーバーにつながりませんでした」と出す', async () => {
+  mockApi({ 'POST /auth/refresh/': () => ({ status: 503, body: {} }) })
+  renderApp('/')
+
+  expect(
+    await screen.findByRole('heading', { name: 'サーバーにつながりませんでした' }),
+  ).toBeInTheDocument()
+})
+
 test('「もう一度試す」でつながれば、そのまま開く', async () => {
+  goOffline()
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))),
@@ -26,6 +45,7 @@ test('「もう一度試す」でつながれば、そのまま開く', async ()
   renderApp('/')
   const retry = await screen.findByRole('button', { name: 'もう一度試す' })
 
+  vi.restoreAllMocks()
   mockApi({ ...loggedIn(), ...homeApi })
   await userEvent.click(retry)
 
