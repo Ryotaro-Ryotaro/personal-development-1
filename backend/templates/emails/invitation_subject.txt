@@ -1,1 +1,1 @@
-{% autoescape off %}【tangen】招待のお知らせ{% endautoescape %}
+{% autoescape off %}【Studia】招待のお知らせ{% endautoescape %}

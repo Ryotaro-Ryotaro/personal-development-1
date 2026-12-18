@@ -6,7 +6,7 @@ import styles from './AuthLayout.module.css'
 export function AuthLayout({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className={styles.page}>
-      <p className={styles.brand}>tangen</p>
+      <p className={styles.brand}>Studia</p>
       <h1 className={styles.title}>{title}</h1>
       {children}
     </main>

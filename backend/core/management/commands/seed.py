@@ -39,6 +39,8 @@ class Command(BaseCommand):
             user = User.objects.filter(email=email).first()
             if user is None:
                 user = User.objects.create_user(email, display_name, seed_data.SEED_PASSWORD)
+            # サンプルのアカウントは、実行するたびにパスワードも決まったものにそろえる
+            user.set_password(seed_data.SEED_PASSWORD)
             user.display_name = display_name
             user.is_staff = is_staff
             user.is_superuser = is_staff

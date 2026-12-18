@@ -1,6 +1,6 @@
 {% autoescape off %}{{ user.display_name }} さん
 
-tangen（テスト勉強用の学習ページ）に招待されました。
+Studia（テスト勉強用の学習ページ）に招待されました。
 次のリンクを開いて、パスワードを設定してください。
 
 {{ link }}

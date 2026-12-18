@@ -8,7 +8,7 @@ test('ヘッダーにホーム・スター・設定へのリンクがある', as
   renderApp('/settings')
 
   const header = await screen.findByRole('banner')
-  expect(within(header).getByRole('link', { name: 'tangen' })).toHaveAttribute('href', '/')
+  expect(within(header).getByRole('link', { name: 'Studia' })).toHaveAttribute('href', '/')
   expect(within(header).getByRole('link', { name: 'スター' })).toHaveAttribute('href', '/stars')
   expect(within(header).getByRole('link', { name: '設定' })).toHaveAttribute('href', '/settings')
   expect(within(header).queryByRole('link', { name: '編集' })).not.toBeInTheDocument()

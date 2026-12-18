@@ -3,13 +3,13 @@ services:
   db:
     image: postgres:17
     environment:
-      POSTGRES_DB: tangen
-      POSTGRES_USER: tangen
-      POSTGRES_PASSWORD: tangen
+      POSTGRES_DB: studia
+      POSTGRES_USER: studia
+      POSTGRES_PASSWORD: studia
     ports: ["5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tangen -d tangen"]
+      test: ["CMD-SHELL", "pg_isready -U studia -d studia"]
       interval: 5s
       timeout: 5s
       retries: 10
