@@ -32,6 +32,20 @@ test('起動中の応答（503・502・HTML）なら、起きるまでやり直�
   expect(fetchMock).toHaveBeenCalledTimes(4)
 })
 
+test('HTML の 404 は起動中とみなさず、すぐエラーにする', async () => {
+  const fetchMock = vi.fn(
+    async () =>
+      new Response('<html>Not Found</html>', {
+        status: 404,
+        headers: { 'Content-Type': 'text/html' },
+      }),
+  )
+  vi.stubGlobal('fetch', fetchMock)
+
+  await expect(api('/no-such-thing/')).rejects.toMatchObject({ status: 404 })
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+})
+
 test('待ちきれなければ、最後の応答をエラーにする', async () => {
   vi.stubGlobal(
     'fetch',

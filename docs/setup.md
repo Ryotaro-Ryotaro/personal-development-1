@@ -104,7 +104,55 @@ npm run preview    # http://localhost:4173 で開く。/api は Django に転送
 uv run --project backend python frontend/scripts/make_icons.py
 ```
 
-## 7. 困ったとき
+## 7. 本番（Render）
+
+本番の置き場は docs/decisions/0012。Render の無料のサービス 1 つで、リポジトリ直下の `Dockerfile` からイメージを作る（Node で React をビルド → Python で Django を動かし、ビルドした画面も配る）。起動のたびに `migrate` を当ててから gunicorn を動かす（`backend/start.sh`）。
+
+### 7-1. 手元で本番のイメージを試す
+
+```bash
+# リポジトリ直下で
+docker build -t studia:local .
+```
+
+### 7-2. Render にサービスを作る（最初の 1 回）
+
+1. Render の画面で「New」→「Blueprint」→ このリポジトリを選ぶ。リポジトリ直下の `render.yaml`（名前 studia、Docker、Free、Singapore、main）のとおりにサービスができる
+2. 秘密の値を聞かれるので、控えておいた値を入れる（チャットや GitHub には貼らない）
+
+| 環境変数 | 値 |
+| :---- | :---- |
+| `DATABASE_URL` | Neon の接続文字列のうち、接続のまとめ役を通さない直接のもの（`neon init` で作ったリポジトリ直下の `.env.local` の `DATABASE_URL_UNPOOLED`） |
+| `AWS_STORAGE_BUCKET_NAME` | B2 のバケットの名前 |
+| `AWS_S3_ENDPOINT_URL` | B2 の Endpoint に `https://` を付けたもの |
+| `AWS_S3_REGION_NAME` | B2 の Endpoint の真ん中（例: `us-west-004`） |
+| `AWS_ACCESS_KEY_ID` | B2 の keyID |
+| `AWS_SECRET_ACCESS_KEY` | B2 の applicationKey |
+| `EMAIL_HOST_USER` | 送り主の Gmail のアドレス |
+| `EMAIL_HOST_PASSWORD` | Gmail のアプリ パスワード（16 文字） |
+
+`DJANGO_SECRET_KEY` は Render が作る。URL（`ALLOWED_HOSTS`、メールのリンクの先）は、Render が入れる `RENDER_EXTERNAL_HOSTNAME`・`RENDER_EXTERNAL_URL` から自動で決まる。
+
+3. デプロイが終わったら、サービスの URL（例: `https://studia.onrender.com`）を開く
+
+### 7-3. 自分の管理者アカウントを作る（最初の 1 回）
+
+無料の Render ではサーバーの中でコマンドを打てないので、手元から本番の DB に向けて実行する。
+
+```bash
+# リポジトリ直下で。.env.local の DATABASE_URL_UNPOOLED（本番の DB）を使う
+set -a; . ./.env.local; set +a
+cd backend
+DATABASE_URL="$DATABASE_URL_UNPOOLED" uv run python manage.py createsuperuser
+```
+
+`seed` は本番では動かない（DEBUG=False のときは止まる）。
+
+### 7-4. 更新
+
+main にマージすると、Render が自動でビルドし直して入れ替える（数分）。
+
+## 8. 困ったとき
 
 - **DB を最初から作り直したい**: `docker compose down -v` でデータごと消し、`docker compose up -d`、`uv run python manage.py migrate`、`uv run python manage.py seed`
 - **runserver が「connection refused」で止まる**: PostgreSQL が動いていない。`docker compose ps` で `db` が動いているか確かめる

@@ -42,6 +42,28 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run python manage.py makemigrations --check --dry-run
       - run: uv run pytest
+      # 本番の設定が読み込め、Django の本番向けの点検に通るか（値はダミー）
+      - name: check --deploy
+        run: uv run python manage.py check --deploy --fail-level WARNING
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.production
+          DJANGO_SECRET_KEY: ci-only-dummy-secret-key-for-deploy-check-0123456789abcdefghij
+          RENDER_EXTERNAL_HOSTNAME: studia.onrender.com
+          RENDER_EXTERNAL_URL: https://studia.onrender.com
+          AWS_STORAGE_BUCKET_NAME: dummy
+          AWS_S3_ENDPOINT_URL: https://dummy.invalid
+          AWS_S3_REGION_NAME: dummy
+          AWS_ACCESS_KEY_ID: dummy
+          AWS_SECRET_ACCESS_KEY: dummy
+          EMAIL_HOST_USER: dummy@example.com
+          EMAIL_HOST_PASSWORD: dummy
+
+  # 本番のイメージ（Render がビルドするもの）がビルドできるか
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t studia .
 
   frontend:
     runs-on: ubuntu-latest
