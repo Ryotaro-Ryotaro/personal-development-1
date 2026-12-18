@@ -1,0 +1,22 @@
+/* 画面の上に重ねて出す。色は使わず、黒い地に白い文字で目立たせる */
+.notice {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 10;
+  background: var(--gray-9);
+  color: var(--gray-0);
+}
+
+.inner {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.seconds {
+  white-space: nowrap;
+}

@@ -113,6 +113,12 @@ PWA の設定は `vite.config.ts` の `VitePWA` にまとめる（2026-12-18、#
 - Service Worker は開発中（`npm run dev`）には動かない。確かめるときは `npm run build` と `npm run preview` を使う（docs/setup.md）
 - スマホの「ホーム画面に追加」は https が要るので、本番を作ってから確かめる（#42）
 
+**サーバーの起動を待つ（#83）**: 本番の Render の無料のサービスは、15 分使われないと止まり、起き直すのに約 1 分かかる（decisions/0012）。すべての API の通信は `api/waking.ts` の `fetchWaitingForServer()` を通す。
+
+- 3 秒以上かかっている通信があれば、画面の上に「サーバーを起動しています。しばらく使われていなかったため、1 分ほどかかることがあります（○秒）」と出す（`ServerWaitingNotice`。起動時のログインの確認中も出す）
+- 起動中の応答（502・503、API なのに HTML）は 3 秒おきにやり直す。90 秒を過ぎたらやめ、起動時なら「サーバーにつながりませんでした」と「もう一度試す」を出す
+- 書き込み（GET 以外）は、例外（届いたか分からない）と 504 ではやり直さない。二重に書き込まないため
+
 TypeScript は 6.0 系に固定する。Vite の雛形は TypeScript 7 と oxlint を入れるが、ESLint の TypeScript 対応（typescript-eslint）が 6.0 までにしか対応していないため（2026-12 時点）。typescript-eslint が 7 に対応したら上げる。型チェックは `npm run typecheck`（`tsc -b`）で行う。
 
 API の型は `npm run gen:api` で作る（Django の OpenAPI のスキーマから `src/api/schema.d.ts` を作り、コミットする）。openapi-typescript は TypeScript 5 にしか対応していないので、package.json には入れず、このコマンドの中で `npx openapi-typescript@7` として呼ぶ。API を変えた PR では、このコマンドで型も作り直す。
