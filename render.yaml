@@ -1,0 +1,35 @@
+# Render の設定（Blueprint）。Render の画面の「New → Blueprint」でこのリポジトリを選ぶと、この内容でサービスができる。
+# 秘密の値（sync: false）は、Render の画面で入力する。ここには書かない（リポジトリは public）。
+services:
+  - type: web
+    name: studia
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeploy: true
+    envVars:
+      # Django の秘密の鍵。Render が長いランダムな値を作る
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      # Neon の接続文字列（接続のまとめ役を通さない、直接のもの）
+      - key: DATABASE_URL
+        sync: false
+      # Backblaze B2（図の置き場）
+      - key: AWS_STORAGE_BUCKET_NAME
+        sync: false
+      - key: AWS_S3_ENDPOINT_URL
+        sync: false
+      - key: AWS_S3_REGION_NAME
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      # Gmail の SMTP（送り主のアドレスと、アプリ パスワード）
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false

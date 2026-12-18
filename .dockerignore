@@ -1,0 +1,17 @@
+# イメージに入れないもの（秘密、手元の作業のファイル、大きなもの）
+.git
+.github
+**/.env
+**/.env.*
+!**/.env.example
+.neon
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+backend/media
+backend/staticfiles
+frontend/dist
+docs
+*.md

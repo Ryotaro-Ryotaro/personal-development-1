@@ -89,8 +89,9 @@ function isWakingResponse(response: Response, idempotent: boolean): boolean {
   if (response.status === 502 || response.status === 503) return true
   // 504 は、サーバーが受け取って処理したあとの時間切れかもしれない。二重に書き込まないよう、読むだけの通信でだけやり直す
   if (response.status === 504) return idempotent
+  // API なのに HTML が返ったら、Render の待機画面とみなす（404 などのふつうのエラーは除く）
   const type = response.headers.get('Content-Type') ?? ''
-  return type.includes('text/html')
+  return type.includes('text/html') && (response.status < 400 || response.status >= 500)
 }
 
 /**

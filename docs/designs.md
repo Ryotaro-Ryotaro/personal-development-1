@@ -81,8 +81,9 @@ volumes:
 | djangorestframework-simplejwt      | JWT 認証                                                                   | 週 2       |      |
 | Pillow                             | 図の画像の検査（本当に画像か、大きさ）。Django の ImageField に必要        | 週 6       | 要   |
 | django.contrib.postgres（標準）    | pg_trgm による日本語の部分一致検索（追加のインストールは不要）             | 週 8       |      |
-| django-storages（S3）              | 本番の画像の保存先（Backblaze B2。S3 と同じ使い方）。開発中は PC のフォルダに保存 | 週 11      |      |
-| whitenoise                         | 本番で Django がビルドした React の画面（静的ファイル）を配る（decisions/0012） | 週 11      | 要   |
+| django-storages（S3）、boto3       | 本番の画像の保存先（Backblaze B2。S3 と同じ使い方）。開発中は PC のフォルダに保存 | 週 11      |      |
+| whitenoise                         | 本番で Django がビルドした React の画面（静的ファイル）を配る（decisions/0012）。2026-12-18 了承 | 週 11      | 要   |
+| gunicorn                           | 本番で Django を動かす Web サーバー（開発用の runserver は本番では使えない）。2026-12-18 了承 | 週 11      | 要   |
 
 定期ジョブや Celery などの裏の処理は使わない。メールはリクエストの中で、保存が確定してから送る（`transaction.on_commit`）。
 
