@@ -8,10 +8,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
-from rest_framework_simplejwt.exceptions import TokenError
-from rest_framework_simplejwt.tokens import RefreshToken
 
-from .models import User
 from .serializers import (
     AccessTokenSerializer,
     ChangePasswordSerializer,
@@ -27,7 +24,13 @@ from .services import (
     send_password_reset,
     set_password_from_link,
 )
-from .tokens import delete_refresh_cookie, issue_tokens, set_refresh_cookie
+from .tokens import (
+    delete_refresh_cookie,
+    issue_tokens,
+    logout_refresh_token,
+    rotate_refresh_token,
+    set_refresh_cookie,
+)
 
 LOGIN_FAILED = "メールアドレスかパスワードが違います。"
 SESSION_EXPIRED = "ログインの有効期限が切れました。もう一度ログインしてください。"
@@ -70,21 +73,13 @@ class RefreshView(APIView):
     @extend_schema(request=None, responses=AccessTokenSerializer)
     def post(self, request):
         raw = request.COOKIES.get(settings.REFRESH_COOKIE_NAME)
-        user = None
-        if raw:
-            try:
-                old = RefreshToken(raw)
-                user = User.objects.filter(pk=old.payload.get("user_id"), is_active=True).first()
-                if user is not None:
-                    # 使ったリフレッシュトークンは使えなくし、新しいものを出す
-                    old.blacklist()
-            except TokenError:
-                user = None
+        # 使ったリフレッシュトークンは使えなくし、新しいものを出す（tokens.py）
+        user = rotate_refresh_token(raw) if raw else None
 
         if user is None:
-            response = Response({"detail": SESSION_EXPIRED}, status=status.HTTP_401_UNAUTHORIZED)
-            delete_refresh_cookie(response)
-            return response
+            # Cookie は消さない。ほかのタブが受け取ったばかりの新しい Cookie まで
+            # 消してしまうため（#87）
+            return Response({"detail": SESSION_EXPIRED}, status=status.HTTP_401_UNAUTHORIZED)
 
         access, refresh = issue_tokens(user)
         response = Response({"access": access, "user": MeSerializer(user).data})
@@ -102,10 +97,7 @@ class LogoutView(APIView):
     def post(self, request):
         raw = request.COOKIES.get(settings.REFRESH_COOKIE_NAME)
         if raw:
-            try:
-                RefreshToken(raw).blacklist()
-            except TokenError:
-                pass
+            logout_refresh_token(raw)
         response = Response(status=status.HTTP_204_NO_CONTENT)
         delete_refresh_cookie(response)
         return response

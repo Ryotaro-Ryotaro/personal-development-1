@@ -1,7 +1,10 @@
+from datetime import timedelta
+
 import pytest
 from django.conf import settings
+from django.utils import timezone
 
-from accounts.models import User
+from accounts.models import RotatedRefreshToken, User
 from accounts.tests.factories import PASSWORD, UserFactory
 
 LOGIN = "/api/v1/auth/login/"
@@ -82,7 +85,8 @@ class TestRefreshAndLogout:
         new = response.cookies[COOKIE].value
         assert new != old
 
-        # 使ったリフレッシュトークンはもう使えない
+        # 使ったリフレッシュトークンは、取り直してから 60 秒を過ぎると使えない（#87）
+        RotatedRefreshToken.objects.update(rotated_at=timezone.now() - timedelta(seconds=61))
         api_client.cookies[COOKIE] = old
         assert api_client.post(REFRESH).status_code == 401
 
