@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation, type Location } from 'react-router'
 
-import { refreshSession } from '../../../api/client'
+import { refreshSession, retrySession } from '../../../api/client'
+import { OfflineNotice } from './OfflineNotice'
 import { useSession } from '../hooks'
 
 /** 起動したときに 1 回、Cookie のリフレッシュトークンでログインの状態を取り戻す。 */
@@ -10,7 +11,14 @@ export function SessionBootstrap({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (session.status === 'loading') void refreshSession()
   }, [session.status])
+  // つながったら自動でやり直す
+  useEffect(() => {
+    if (session.status !== 'offline') return
+    window.addEventListener('online', retrySession)
+    return () => window.removeEventListener('online', retrySession)
+  }, [session.status])
   if (session.status === 'loading') return null
+  if (session.status === 'offline') return <OfflineNotice onRetry={retrySession} />
   return children
 }
 

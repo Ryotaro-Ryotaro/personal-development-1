@@ -84,7 +84,27 @@ cd frontend
 npm run gen:api
 ```
 
-## 6. 困ったとき
+## 6. PWA（ホーム画面への追加）を確かめる
+
+Service Worker は開発中のサーバー（`npm run dev`）では動かないので、本番と同じ形にまとめてから確かめる。Django（runserver）は動かしておく。
+
+```bash
+cd frontend
+npm run build      # 本番と同じ形にまとめる（dist/ に manifest と Service Worker ができる）
+npm run preview    # http://localhost:4173 で開く。/api は Django に転送される
+```
+
+- Chrome で http://localhost:4173 を開くと、アドレスバーの右にインストールのアイコンが出る
+- F12 → Application → Manifest でアイコンと名前、Service Workers で動いているかを見られる
+- スマホの「ホーム画面に追加」は https が要るので、本番を作ってから確かめる
+
+アイコンを作り直すときは、リポジトリ直下で次を実行する（Pillow はバックエンドに入っている）。
+
+```bash
+uv run --project backend python frontend/scripts/make_icons.py
+```
+
+## 7. 困ったとき
 
 - **DB を最初から作り直したい**: `docker compose down -v` でデータごと消し、`docker compose up -d`、`uv run python manage.py migrate`、`uv run python manage.py seed`
 - **runserver が「connection refused」で止まる**: PostgreSQL が動いていない。`docker compose ps` で `db` が動いているか確かめる

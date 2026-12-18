@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#111"/><text x="16" y="22" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">t</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect x="24" y="24" width="976" height="976" rx="224" fill="#ffffff" stroke="#e0e0e0" stroke-width="32"/>
+  <rect x="262" y="262" width="220" height="220" rx="16" fill="#101010"/>
+  <rect x="542" y="262" width="220" height="220" rx="16" fill="#c3c3c3"/>
+  <rect x="262" y="542" width="220" height="220" rx="16" fill="#b6b6b6"/>
+  <rect x="542" y="542" width="220" height="220" rx="16" fill="#535353"/>
+</svg>
