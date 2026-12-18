@@ -63,3 +63,23 @@ class User(AbstractBaseUser, PermissionsMixin):
     def save(self, *args, **kwargs):
         self.email = normalize_email(self.email)
         super().save(*args, **kwargs)
+
+
+class RotatedRefreshToken(models.Model):
+    """取り直しで使えなくしたリフレッシュトークンの記録（#87）。
+
+    取り直しの通信が途中で切られる（再読み込み、2 つのタブ）と、ブラウザは新しい Cookie を
+    受け取れず、古いトークンを送ってくる。取り直してから短い間だけは、その古いトークンでも
+    取り直しを認めるために使う。ログアウトとパスワードの変更では記録を消し、すぐに使えなくする。
+    """
+
+    jti = models.CharField("トークンの ID", max_length=255, unique=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="+")
+    rotated_at = models.DateTimeField("取り直した日時", auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = "取り直したリフレッシュトークン"
+        verbose_name_plural = "取り直したリフレッシュトークン"
+
+    def __str__(self) -> str:
+        return f"rotated {self.jti}"

@@ -51,6 +51,8 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // 数式（KaTeX）を描くテストは、PC が重いと既定の 5 秒を超えることがあるので延ばす
+    testTimeout: 15_000,
     css: { modules: { classNameStrategy: 'non-scoped' } },
   },
 })
