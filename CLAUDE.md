@@ -31,7 +31,7 @@ GitHub リポジトリ名は `personal-development-1`。開発者は大学生で
 - **スタイルは CSS Modules**。コンポーネントごとに `.tsx` と `.module.css` を分けて import する。クラス名は CSS Modules が自動でコンポーネントごとに分けるので被らない。グローバルな CSS は `src/styles/` だけに置く。Tailwind や CSS-in-JS は使わない
 - 認証は simplejwt。アクセストークン（30 分）はメモリ、リフレッシュトークン（7 日）は httpOnly Cookie
 - 時刻は DB に UTC で保存し、画面は日本時間。画面とエラーメッセージは日本語のみ
-- 本番の違いはすべて環境変数で切り替えられるように書く。デプロイ先は未定（無料枠を優先。`docs/requirements.md` の 10 章）
+- 本番の違いはすべて環境変数で切り替えられるように書く。本番は Render の無料のサービス 1 つで Django が画面も配り、DB は Neon、図は Backblaze B2、メールは Gmail の SMTP。独自ドメインとクレジットカードは使わない（`docs/decisions/0012-deploy.md`）
 
 ## 機能
 
