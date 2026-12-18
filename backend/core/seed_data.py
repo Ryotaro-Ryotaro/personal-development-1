@@ -3,7 +3,7 @@
 リポジトリは public なので、ここには自作のダミーの文章と数式だけを書く。本物の学習ページは入れない。
 """
 
-SEED_PASSWORD = "tangen-dev-pass"
+SEED_PASSWORD = "studia-dev-pass"
 
 USERS = [
     # (メールアドレス, 表示名, 管理者か)

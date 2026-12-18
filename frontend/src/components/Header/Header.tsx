@@ -19,7 +19,7 @@ export function Header({ wide = false }: { wide?: boolean }) {
     <header className={styles.header}>
       <div className={wide ? `${styles.inner} ${styles.wide}` : styles.inner}>
         <Link to="/" className={styles.brand}>
-          tangen
+          Studia
         </Link>
         <nav className={styles.nav} aria-label="メニュー">
           <IconLink to="/stars" label="スター" icon="star" />

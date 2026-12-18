@@ -8,7 +8,7 @@ export function InvitePage() {
   const { uid = '', token = '' } = useParams()
   return (
     <AuthLayout title="パスワードの設定">
-      <p>tangen へようこそ。ログインに使うパスワードを決めてください。</p>
+      <p>Studia へようこそ。ログインに使うパスワードを決めてください。</p>
       <SetPasswordForm
         submit={(password) => acceptInvitation(uid, token, password)}
         submitLabel="設定する"

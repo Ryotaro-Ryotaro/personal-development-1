@@ -11,4 +11,4 @@ def test_openapi_schema_is_served(client):
     response = client.get("/api/v1/schema/")
 
     assert response.status_code == 200
-    assert b"tangen API" in response.content
+    assert b"Studia API" in response.content

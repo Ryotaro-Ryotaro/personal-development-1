@@ -1,4 +1,4 @@
-# tangen（仮称） 詳細設計（開発環境と構成）
+# Studia 詳細設計（開発環境と構成）
 
 最終更新: 2026-12-17。アプリを「どう作るか」（ツールとバージョン、Docker、ライブラリ、フォルダ構成、命名規則、デザインの基準、開発前に決めること）をまとめる。何を作るかは `CLAUDE.md` と `docs/requirements.md`、学習ページの本文の書き方は `docs/content-guide.md` を参照。バージョンは 2026 年 12 月時点の公式情報で確認した。
 
@@ -48,9 +48,9 @@ services:
   db:
     image: postgres:17
     environment:
-      POSTGRES_DB: tangen
-      POSTGRES_USER: tangen
-      POSTGRES_PASSWORD: tangen
+      POSTGRES_DB: studia
+      POSTGRES_USER: studia
+      POSTGRES_PASSWORD: studia
     ports: ["5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
   mailpit:
@@ -340,7 +340,7 @@ CLAUDE.md の「デザインの基準」を CSS 変数に落としたもの。�
 ## 5. 次にやること
 
 - ステップ 01（開発環境）の Issue #8 から順に進める。開発環境の作り方は #10 で `docs/setup.md` にまとめる。
-- サイト名を決める（決まったら DB 名、PWA の名前、README をそろえる）。PWA（#38）までに決まらなければ、仮称 tangen のまま進める。
+- アプリ名は Studia に決まった（2026-12-18、decisions/0011）。
 
 ## 参考
 

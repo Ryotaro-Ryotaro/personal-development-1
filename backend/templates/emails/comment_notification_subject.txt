@@ -1,1 +1,1 @@
-{% autoescape off %}【tangen】{% if is_reply %}返信{% else %}コメント{% endif %}: {{ topic.title }}{% endautoescape %}
+{% autoescape off %}【Studia】{% if is_reply %}返信{% else %}コメント{% endif %}: {{ topic.title }}{% endautoescape %}
