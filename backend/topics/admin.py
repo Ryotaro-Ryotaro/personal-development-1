@@ -1,20 +1,8 @@
 from django.contrib import admin
 
+from core.admin import ReadOnlyAdminMixin
+
 from .models import CheckQuestion, Topic
-
-
-class ReadOnlyAdminMixin:
-    """テーマの作成と編集はアプリの編集画面で行う（プレビューと数式の検査があるため）。
-    管理画面では見るだけにする。"""
-
-    def has_add_permission(self, request, obj=None):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
 
 
 class CheckQuestionInline(ReadOnlyAdminMixin, admin.StackedInline):
@@ -25,6 +13,8 @@ class CheckQuestionInline(ReadOnlyAdminMixin, admin.StackedInline):
 
 @admin.register(Topic)
 class TopicAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
+    """テーマの作成と編集はアプリの編集画面で行う（プレビューと数式の検査があるため）。"""
+
     list_display = ("title", "unit", "order", "status", "content_updated_at")
     list_filter = ("status", "unit__subject")
     search_fields = ("title",)
