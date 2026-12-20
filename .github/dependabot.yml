@@ -10,6 +10,11 @@ updates:
       python:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      # Django は 5.2 LTS（2028 年 4 月まで修正が出る）に固定する。5.2.x の修正だけを受け取る
+      # （CLAUDE.md「構成」、docs/designs.md 1-1）
+      - dependency-name: "django"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: npm
     directory: /frontend
     schedule:
@@ -20,6 +25,14 @@ updates:
       npm:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      # TypeScript は 6.0 系に固定する。ESLint の TypeScript 対応（typescript-eslint）が
+      # 7 に対応したら外す（docs/designs.md 1-4）
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Node.js 24 LTS を使うので、型も 24 に合わせる
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
