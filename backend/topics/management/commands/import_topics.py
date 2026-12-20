@@ -8,13 +8,14 @@
 （docs/setup.md の 7-6）。
 """
 
+import json
 from pathlib import Path
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from topics.importer.apply import ACTION_LABELS, WRITES, Plan, apply_plan, make_plan
-from topics.importer.parse import ImportFileError, parse
+from topics.importer.parse import ImportFile, ImportFileError, parse
 
 
 class Command(BaseCommand):
@@ -31,6 +32,11 @@ class Command(BaseCommand):
             "--update",
             action="store_true",
             help="同じ名前の下書きがあれば、図も含めて置き換える（公開中のテーマには触らない）",
+        )
+        parser.add_argument(
+            "--dump",
+            action="store_true",
+            help="DB には触らず、読み取った中身を JSON で出す（数式の確かめに使う）",
         )
         parser.add_argument(
             "--figures",
@@ -59,8 +65,12 @@ class Command(BaseCommand):
             raise CommandError("ファイルを UTF-8 で保存してください。") from None
 
         try:
+            data = parse(text)
+            if options["dump"]:
+                self.stdout.write(json.dumps(dump(data), ensure_ascii=False))
+                return
             plan = make_plan(
-                parse(text),
+                data,
                 figure_dir=figure_dir,
                 update=update,
                 allow_missing_figures=options["allow_missing_figures"],
@@ -125,3 +135,24 @@ class Command(BaseCommand):
                 f"図のファイルが足りないので、名前のまま取り込む: {'、'.join(plan.missing_figures)}"
                 "（image:名前 が残ったテーマは公開できない。編集画面でアップロードして直す）"
             )
+
+
+def dump(data: ImportFile) -> dict:
+    """--dump の中身。行番号は、ファイルの何行目から始まるか（数式のエラーの場所を出すため）。"""
+    return {
+        "topics": [
+            {
+                "unit": topic.unit.order,
+                "unit_title": topic.unit.title,
+                "order": topic.order,
+                "title": topic.title,
+                "texts": [{"where": "タイトル", "line": topic.line, "text": topic.title}]
+                + [
+                    {"where": where, "line": line, "text": text}
+                    for where, line, text in topic.texts()
+                ],
+            }
+            for topic in data.topics
+        ],
+        "warnings": [str(warning) for warning in data.warnings],
+    }

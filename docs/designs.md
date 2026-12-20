@@ -134,6 +134,7 @@ Markdown と数式の表示は `components/Markdown/` の 1 か所にまとめ�
 - 編集画面では、保存の前に本文と確認問題のすべての数式を `katex.renderToString(式, { throwOnError: true })` で試し、1 つでもエラーがあれば、どの式がなぜ失敗したかを出して保存を止める
 - テーマのページでは `throwOnError: false` にし、万一エラーがあっても画面全体は壊さない
 - 数式の検査（`lib/math.ts`）は、表示と同じ remark-math で数式を見つけ（unified と remark-parse を直接使う。どちらも react-markdown が使っているもの）、数式の中の全角の文字（`unicodeTextInMathMode`）もエラーにする
+- 取り込み（`import_topics`）の前の確かめ（`lib/importCheck.ts`、`frontend/scripts/check-math.ts`）も、同じ `findMathErrors` を使う。スクリプトは Node 24 で TypeScript のまま動かす（型を取り除いて実行する Node の機能）
 - ファイル、DB、API はすべて UTF-8。DB は PostgreSQL の既定（UTF8）のまま作る
 - 日本語の文字はシステムのフォント（ヒラギノ、游ゴシック、Noto Sans JP など）を並べて指定し、Web フォントは読み込まない
 
@@ -159,6 +160,7 @@ personal-development-1/
 │   ├── ISSUE_TEMPLATE/
 │   ├── dependabot.yml       依存ライブラリの更新の PR を週 1 回作る
 │   └── pull_request_template.md
+├── .claude/skills/import-topics/  書き起こしたテーマを本番に下書きとして取り込むスキル（/import-topics）
 ├── compose.yaml             PostgreSQL と Mailpit
 ├── .editorconfig            改行や文字コードをエディタ間でそろえる
 ├── .gitignore
@@ -197,6 +199,7 @@ backend/
 ├── topics/                  テーマ・確認問題・図・スター・検索・新着
 │   ├── models.py            Topic、CheckQuestion、TopicImage、Star
 │   ├── services.py          テーマの保存（最終更新日時の判定）、新着の計算
+│   ├── importer/            書き起こしたテーマの取り込み（import_topics コマンドが使う）
 │   ├── search.py            pg_trgm を使った検索
 │   └── views/               閲覧用と編集用（管理者）を分ける
 ├── comments/                コメントと返信、管理者へのメール
