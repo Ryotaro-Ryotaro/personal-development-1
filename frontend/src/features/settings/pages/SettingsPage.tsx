@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+
 import { PageTitle } from '../../../components/PageTitle/PageTitle'
 import { Button } from '../../../components/Button/Button'
 import { useCurrentUser, useLogout } from '../../auth/hooks'
@@ -34,6 +36,12 @@ export function SettingsPage() {
             ログアウト
           </Button>
         </div>
+      </section>
+      <section className={styles.section} aria-labelledby="settings-terms">
+        <h2 id="settings-terms" className={styles.heading}>
+          利用規約
+        </h2>
+        <Link to="/terms">利用規約とプライバシーポリシー</Link>
       </section>
       <section className={styles.section} aria-labelledby="settings-delete">
         <h2 id="settings-delete" className={styles.heading}>

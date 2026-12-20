@@ -13,6 +13,7 @@
 - 前回ホームを見たとき以降の新規・更新ページを知らせる掲示板
 - 管理者専用の編集画面（プレビューつき、数式のエラーがあると公開できない）
 - スマホのホーム画面や PC に追加できる PWA
+- 利用規約とプライバシーポリシーの画面（ログインしなくても読める）
 
 ## 技術構成
 
@@ -23,9 +24,12 @@
 | 認証 | JWT（djangorestframework-simplejwt）、招待制 |
 | DB | PostgreSQL 17（日本語の部分一致検索に pg_trgm） |
 | 開発用メール | Mailpit |
-| CI | GitHub Actions |
+| CI | GitHub Actions（Ruff・pytest・本番の設定の点検、ESLint・型チェック・Vitest・ビルド、Docker のビルド） |
+| 本番 | Render の無料のサービス 1 つ（Docker。Django が API と画面の両方を配る）、Neon（PostgreSQL 17）、Backblaze B2（図）、Gmail の SMTP。独自ドメインとクレジットカードは使わない |
 
-開発中は PostgreSQL と Mailpit だけを Docker で動かし、Django と React は PC 上で直接動かす。
+開発中は PostgreSQL と Mailpit だけを Docker で動かし、Django と React は PC 上で直接動かす。手順は [docs/setup.md](docs/setup.md)。
+
+アプリは招待制で、仲間内だけで使う。本番の URL はこのリポジトリには書かない。
 
 ## ドキュメント
 
@@ -35,6 +39,7 @@
 | [docs/requirements.md](docs/requirements.md) | 何を作るかの詳細: 主な流れ、画面、データモデル、API、権限、通知、開発の手順（ステップと Issue） |
 | [docs/designs.md](docs/designs.md) | どう作るか: ツールとバージョン、Docker、ライブラリ、フォルダ構成、命名規則、デザインの基準、開発前に決めること |
 | [docs/content-guide.md](docs/content-guide.md) | 学習ページの本文の書き方と、PDF からページを作る手順 |
+| [docs/setup.md](docs/setup.md) | 開発環境の作り方、テスト、PWA の確かめ方、本番（Render）の作り方 |
 | [docs/decisions/](docs/decisions/) | 迷って決めたことの記録（1 件 1 ファイル） |
 
 ## Claude Code で開発するとき
@@ -42,8 +47,10 @@
 リポジトリ直下で Claude Code を起動すると、`CLAUDE.md` が自動で読み込まれる。作業は Issue 単位で頼む。
 
 ```
-CLAUDE.md と docs を読んで、Issue #8 を実装して。確認が必要な点があれば質問して。
+CLAUDE.md と docs を読んで、Issue #番号 を実装して。確認が必要な点があれば質問して。
 ```
+
+学習ページを作るときは、書き直した資料の PDF を渡し、`docs/content-guide.md` の形式で書き起こしてもらう（PDF はリポジトリの外に置く）。
 
 ## 開発の進め方
 
@@ -54,4 +61,7 @@ CLAUDE.md と docs を読んで、Issue #8 を実装して。確認が必要な�
 
 ## 状態
 
-2026-12-17 にテーマを一新（`docs/decisions/0008-theme-renewal.md`）し、実装の手順をマイルストーンと Issue に分けた。ステップ 01（開発環境）の前。
+- 2026-12-17: テーマを一新（`docs/decisions/0008-theme-renewal.md`）し、実装の手順をマイルストーンと Issue に分けた
+- 2026-12-18: アプリ名を Studia に決定（`docs/decisions/0011-app-name.md`）。第 1 段階（MVP）の機能をすべて実装した
+- 2026-12-21: 本番（Render・Neon・Backblaze B2・Gmail）を作り、ログイン・メール・図を確かめた（`docs/decisions/0012-deploy.md`）。利用規約とプライバシーポリシーを追加した
+- 次: 最初の教科のテーマを入れ、スマホでホーム画面への追加を確かめ、友人を招待する（ステップ 11 の #42）

@@ -1,0 +1,55 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-2) var(--space-8);
+}
+
+.meta {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--gray-6);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: var(--border);
+}
+
+.section h2 {
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+}
+
+/* リストの記号は外にはみ出させ、文字の頭を本文の左端にそろえる */
+.section ul {
+  padding-left: var(--space-3);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  border-bottom: var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.back {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
