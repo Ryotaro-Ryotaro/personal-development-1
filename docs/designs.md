@@ -175,7 +175,8 @@ backend/
 │   ├── settings/
 │   │   ├── base.py          共通設定
 │   │   ├── local.py         開発用（DEBUG=True、Mailpit、画像は PC に保存）
-│   │   └── production.py    本番用（DEBUG=False、R2、本番のメール）
+│   │   ├── production.py    本番用（DEBUG=False、B2、本番のメール）
+│   │   └── remote.py        PC から本番の DB と B2 につなぐ（取り込み用。値は .env.local）
 │   ├── urls.py              /api/v1/ 以下を各アプリに振り分け
 │   ├── asgi.py
 │   └── wsgi.py

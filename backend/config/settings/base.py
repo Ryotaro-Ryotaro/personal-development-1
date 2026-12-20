@@ -93,6 +93,30 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+
+def b2_storage() -> dict:
+    """図の画像を Backblaze B2 に保存する設定。
+
+    本番（production.py）と、PC から本番につなぐ設定（remote.py）で使う。
+    """
+    return {
+        # B2 は Amazon S3 と同じ使い方ができるので、django-storages の S3 用の部品を使う
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": env("AWS_STORAGE_BUCKET_NAME"),
+            "endpoint_url": env("AWS_S3_ENDPOINT_URL"),
+            "region_name": env("AWS_S3_REGION_NAME"),
+            "access_key": env("AWS_ACCESS_KEY_ID"),
+            "secret_key": env("AWS_SECRET_ACCESS_KEY"),
+            "signature_version": "s3v4",
+            # 非公開のバケット。図は Django がログインを確かめてから配るので、公開の URL は使わない
+            "default_acl": None,
+            "querystring_auth": True,
+            "file_overwrite": False,
+        },
+    }
+
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # 招待とパスワード再設定のリンクの有効期限（3 日）

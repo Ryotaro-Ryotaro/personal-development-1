@@ -1,10 +1,11 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from drf_spectacular.utils import extend_schema_field
-from PIL import Image
 from rest_framework import serializers
 
 from catalog.models import Unit
 from catalog.serializers import SubjectRefSerializer
 
+from .images import check_image
 from .models import CheckQuestion, Topic, TopicImage
 
 
@@ -141,29 +142,16 @@ class EditorTopicSerializer(serializers.ModelSerializer):
 class ImageUploadSerializer(serializers.Serializer):
     """図のアップロード。PNG、JPEG、WebP の 1 枚 5MB まで。SVG は受け付けない。"""
 
-    MAX_SIZE = 5 * 1024 * 1024
-    FORMATS = {"PNG": ".png", "JPEG": ".jpg", "WEBP": ".webp"}
-
     file = serializers.FileField()
     alt = serializers.CharField(max_length=100)
 
     def validate_file(self, file):
-        if file.size > self.MAX_SIZE:
-            raise serializers.ValidationError("画像は 1 枚 5MB までです。")
         try:
-            # 拡張子ではなく中身で確かめる（拡張子だけ .png の別のファイルを通さない）
-            with Image.open(file) as image:
-                image_format = image.format
-                image.verify()
-        except Exception as error:  # Pillow は壊れた画像でいろいろな例外を出す
-            raise serializers.ValidationError(
-                "画像として読み込めません。PNG、JPEG、WebP の画像を選んでください。"
-            ) from error
-        if image_format not in self.FORMATS:
-            raise serializers.ValidationError("PNG、JPEG、WebP の画像だけ使えます。")
-        file.seek(0)
+            suffix = check_image(file)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(error.messages[0]) from error
         # 保存する拡張子は、中身の形式から決める
-        file.name = f"upload{self.FORMATS[image_format]}"
+        file.name = f"upload{suffix}"
         return file
 
 

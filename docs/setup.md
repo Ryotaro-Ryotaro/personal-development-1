@@ -160,6 +160,28 @@ cd backend
 
 main にマージすると、Render が自動でビルドし直して入れ替える（数分）。
 
+### 7-6. 書き起こしたテーマを本番に取り込む
+
+`import_topics`（`docs/content-guide.md` の 5 章）を、PC から本番の DB と図の置き場（B2）に向けて動かす。そのための設定が `config/settings/remote.py` で、接続先と鍵をリポジトリ直下の `.env.local`（Git の対象外）から読む。
+
+`.env.local` には、`neon init` が書いた `DATABASE_URL_UNPOOLED` のほかに、B2 の値を足しておく（最初の 1 回）。鍵は、Render が使うものとは別に、PC 用のもの（名前 `studia-pc`、Studia のバケットだけ、読み書き）を作る。PC の鍵だけを止められるようにするため。
+
+```text
+AWS_ACCESS_KEY_ID=（PC 用の鍵の keyID）
+AWS_SECRET_ACCESS_KEY=（PC 用の鍵の applicationKey）
+AWS_STORAGE_BUCKET_NAME=（Render と同じ）
+AWS_S3_ENDPOINT_URL=（Render と同じ）
+AWS_S3_REGION_NAME=（Render と同じ）
+```
+
+```bash
+cd backend
+DJANGO_SETTINGS_MODULE=config.settings.remote uv run python manage.py import_topics ~/studia-materials/線形代数学.txt --dry-run
+DJANGO_SETTINGS_MODULE=config.settings.remote uv run python manage.py import_topics ~/studia-materials/線形代数学.txt
+```
+
+`DJANGO_SETTINGS_MODULE` を付けないと、手元の DB（Docker）に取り込む（図は `backend/media/` に入る）。試すときはこちらを使う。
+
 ## 8. 困ったとき
 
 - **DB を最初から作り直したい**: `docker compose down -v` でデータごと消し、`docker compose up -d`、`uv run python manage.py migrate`、`uv run python manage.py seed`

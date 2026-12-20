@@ -6,11 +6,12 @@ from pathlib import Path
 import pytest
 from django.conf import settings
 from django.core.management import CommandError, call_command
+from PIL import Image
 
 from catalog.models import Field, Subject, Unit
 from catalog.tests.factories import SubjectFactory, UnitFactory
 from topics.importer.parse import ImportFileError, parse
-from topics.models import Topic
+from topics.models import Topic, TopicImage
 
 from .factories import CheckQuestionFactory, TopicFactory
 
@@ -196,14 +197,27 @@ class TestParse:
         assert "確認問題が 1 問です（2〜5 問がよい）" in messages
 
 
+def write_png(path: Path) -> Path:
+    Image.new("RGB", (8, 8), "white").save(path, format="PNG")
+    return path
+
+
 @pytest.fixture
 def import_file(tmp_path):
-    def _write(text: str = SAMPLE) -> Path:
+    """取り込むファイルと、その図（u1t1-fig1.png）を同じフォルダに置く。"""
+
+    def _write(text: str = SAMPLE, figure: bool = True) -> Path:
         path = tmp_path / "線形代数学.txt"
         path.write_text(text, encoding="utf-8")
+        if figure:
+            write_png(tmp_path / "u1t1-fig1.png")
         return path
 
     return _write
+
+
+def stored_files() -> list[Path]:
+    return [p for p in Path(settings.MEDIA_ROOT).rglob("*") if p.is_file()]
 
 
 def run(path: Path, *args: str) -> str:
@@ -234,7 +248,12 @@ class TestImportCommand:
             (1, "$x = 2$。"),
             (2, "$x = -2$。"),
         ]
+        image = TopicImage.objects.get(topic=topics[0])
+        assert image.alt == "交点のグラフ"
+        assert topics[0].body.endswith(f"![交点のグラフ](image:{image.pk})")
+        assert len(stored_files()) == 1
         assert "下書きを 2 個作り、0 個置き換えました" in output
+        assert "図を 1 枚アップロードしました" in output
         assert f"/editor/topics/{topics[0].pk}" in output
         assert "【要確認】1 個" in output
 
@@ -244,6 +263,7 @@ class TestImportCommand:
         assert "テーマ 1: 一次方程式の解き方 … 下書きで作る" in output
         assert not Subject.objects.exists()
         assert not Field.objects.exists()
+        assert stored_files() == []
 
     def test_reuses_existing_subject_and_unit_without_changing_them(self, import_file):
         subject = SubjectFactory(name="線形代数学", name_kana="せんけい")
@@ -308,6 +328,9 @@ class TestImportCommand:
 
         assert not Subject.objects.exists()
         assert not Topic.objects.exists()
+        # 2 回目の save_topic は図をアップロードしたあと。上げた図も消えている
+        assert not TopicImage.objects.exists()
+        assert stored_files() == []
 
     def test_two_subjects_with_the_same_name_stop(self, import_file):
         SubjectFactory(name="線形代数学")
@@ -323,3 +346,59 @@ class TestImportCommand:
 
         with pytest.raises(CommandError, match="リポジトリの中"):
             run(inside)
+
+
+@pytest.mark.django_db
+class TestImportFigures:
+    def test_missing_figure_stops(self, import_file):
+        with pytest.raises(CommandError, match="誤りが 1 個あります"):
+            run(import_file(figure=False))
+
+        assert not Topic.objects.exists()
+
+    def test_allow_missing_figures_keeps_the_name(self, import_file):
+        output = run(import_file(figure=False), "--allow-missing-figures")
+
+        topic = Topic.objects.get(title="一次方程式の解き方")
+        assert topic.body.endswith("(image:u1t1-fig1)")
+        assert not topic.images.exists()
+        assert "名前のまま取り込む: u1t1-fig1" in output
+
+    def test_figures_from_another_folder(self, import_file, tmp_path):
+        folder = tmp_path / "zu"
+        folder.mkdir()
+        write_png(folder / "u1t1-fig1.png")
+
+        run(import_file(figure=False), "--figures", str(folder))
+
+        assert TopicImage.objects.count() == 1
+
+    def test_broken_image_stops(self, import_file, tmp_path):
+        path = import_file(figure=False)
+        (tmp_path / "u1t1-fig1.png").write_text("画像ではない", encoding="utf-8")
+
+        with pytest.raises(CommandError):
+            run(path)
+
+        assert not Topic.objects.exists()
+
+    def test_two_files_with_the_same_name_stop(self, import_file, tmp_path):
+        path = import_file()
+        write_png(tmp_path / "u1t1-fig1.webp")
+
+        with pytest.raises(CommandError):
+            run(path)
+
+    def test_update_replaces_figures(self, import_file):
+        path = import_file()
+        run(path)
+        old = TopicImage.objects.get()
+
+        output = run(path, "--update")
+
+        new = TopicImage.objects.get()
+        assert new.pk != old.pk
+        assert new.topic_id == old.topic_id
+        assert new.topic.body.endswith(f"(image:{new.pk})")
+        assert len(stored_files()) == 1  # 古い図のファイルも消えている
+        assert "下書きを 0 個作り、2 個置き換えました" in output

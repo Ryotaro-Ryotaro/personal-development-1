@@ -7,7 +7,7 @@ Render が自動で入れる環境変数（RENDER_EXTERNAL_HOSTNAME、RENDER_EXT
 import re
 
 from .base import *  # noqa: F403
-from .base import BASE_DIR, MIDDLEWARE, env
+from .base import BASE_DIR, MIDDLEWARE, b2_storage, env
 
 DEBUG = False
 
@@ -71,22 +71,7 @@ WHITENOISE_MIMETYPES = {".webmanifest": "application/manifest+json"}
 # ---- 図の画像（Backblaze B2） ----
 
 STORAGES = {
-    "default": {
-        # B2 は Amazon S3 と同じ使い方ができるので、django-storages の S3 用の部品を使う
-        "BACKEND": "storages.backends.s3.S3Storage",
-        "OPTIONS": {
-            "bucket_name": env("AWS_STORAGE_BUCKET_NAME"),
-            "endpoint_url": env("AWS_S3_ENDPOINT_URL"),
-            "region_name": env("AWS_S3_REGION_NAME"),
-            "access_key": env("AWS_ACCESS_KEY_ID"),
-            "secret_key": env("AWS_SECRET_ACCESS_KEY"),
-            "signature_version": "s3v4",
-            # 非公開のバケット。図は Django がログインを確かめてから配るので、公開の URL は使わない
-            "default_acl": None,
-            "querystring_auth": True,
-            "file_overwrite": False,
-        },
-    },
+    "default": b2_storage(),
     "staticfiles": {
         # 管理画面の CSS などに、中身の印を付けて圧縮して配る
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
