@@ -1,5 +1,6 @@
 """import_topics（書き起こしたテーマの取り込み）。文章はすべて自作のダミー。"""
 
+import json
 from io import StringIO
 from pathlib import Path
 
@@ -224,6 +225,24 @@ def run(path: Path, *args: str) -> str:
     out = StringIO()
     call_command("import_topics", str(path), *args, stdout=out, stderr=StringIO())
     return out.getvalue()
+
+
+def test_dump_outputs_texts_with_line_numbers(import_file):
+    output = run(import_file(), "--dump")
+
+    dumped = json.loads(output)
+    first = dumped["topics"][0]
+    assert (first["unit"], first["order"], first["title"]) == (1, 1, "一次方程式の解き方")
+    body = next(t for t in first["texts"] if t["where"] == "本文")
+    assert body["line"] == line_of(SAMPLE, "## 考え方")
+    assert [t["where"] for t in first["texts"]] == [
+        "タイトル",
+        "本文",
+        "問 1 の問題",
+        "問 1 の解答と解説",
+        "問 2 の問題",
+        "問 2 の解答と解説",
+    ]
 
 
 @pytest.mark.django_db

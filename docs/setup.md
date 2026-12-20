@@ -182,6 +182,8 @@ DJANGO_SETTINGS_MODULE=config.settings.remote uv run python manage.py import_top
 
 `DJANGO_SETTINGS_MODULE` を付けないと、手元の DB（Docker）に取り込む（図は `backend/media/` に入る）。試すときはこちらを使う。
 
+ふだんは、Claude Code で `/import-topics ~/studia-materials/線形代数学.txt` と打つ。形と数式の確かめ、`--dry-run`、書き込む前の確認を順に行う（`docs/content-guide.md` の 5-5）。
+
 ## 8. 困ったとき
 
 - **DB を最初から作り直したい**: `docker compose down -v` でデータごと消し、`docker compose up -d`、`uv run python manage.py migrate`、`uv run python manage.py seed`
