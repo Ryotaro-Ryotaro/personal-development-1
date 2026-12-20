@@ -124,6 +124,25 @@ class TestCreate:
         assert published.status_code == 400
         assert published.json()["code"] == "needs_check"
 
+    def test_figure_name_blocks_publishing_but_not_draft(self, auth_client, staff_user):
+        client = auth_client(staff_user)
+        body = "![グラフ](image:u1t1-fig1)"
+
+        draft = client.post(LIST, payload(UnitFactory(), body=body), format="json")
+        published = client.post(
+            LIST, payload(UnitFactory(), body=body, status="published"), format="json"
+        )
+        numbered = client.post(
+            LIST,
+            payload(UnitFactory(), body="![グラフ](image:12)", status="published"),
+            format="json",
+        )
+
+        assert draft.status_code == 201
+        assert published.status_code == 400
+        assert published.json()["code"] == "unresolved_figure"
+        assert numbered.status_code == 201
+
 
 @pytest.mark.django_db
 class TestDatesOnUpdate:

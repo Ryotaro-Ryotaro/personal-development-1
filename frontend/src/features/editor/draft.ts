@@ -1,6 +1,9 @@
 import type { EditorTopic, EditorTopicWrite } from '../../api/types'
 import { findMathErrors, type MathError } from '../../lib/math'
 
+/** 取り込んだときの図の名前（image:u2t3-fig1 など）。image:番号 に直すまで公開しない */
+const UNRESOLVED_FIGURE = /!\[[^\]]*\]\(image:(?!\d+\))/
+
 /** 編集中のテーマ（入力欄の中身）。 */
 export type QuestionDraft = { key: string; question: string; answer: string }
 
@@ -80,6 +83,9 @@ export function checkDraft(draft: TopicDraft): { math: MathError[]; fields: stri
     ]
     if (texts.some((t) => t.includes('【要確認'))) {
       fields.push('【要確認】が残っているので公開できません')
+    }
+    if (texts.some((t) => UNRESOLVED_FIGURE.test(t))) {
+      fields.push('図の名前（image:名前）が残っているので公開できません')
     }
   }
   return { math, fields }
