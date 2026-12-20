@@ -117,7 +117,7 @@ docker build -t studia:local .
 
 ### 7-2. Render にサービスを作る（最初の 1 回）
 
-1. Render の画面で「New」→「Blueprint」→ このリポジトリを選ぶ。リポジトリ直下の `render.yaml`（名前 studia、Docker、Free、Singapore、main）のとおりにサービスができる
+1. Render の画面で「New」→「Blueprint」→ このリポジトリを選ぶ。GitHub に Render を入れるか聞かれたら、「Only select repositories」でこのリポジトリだけを選ぶ。リポジトリ直下の `render.yaml`（名前 studia、Docker、Free、Singapore、main）のとおりにサービスができる
 2. 秘密の値を聞かれるので、控えておいた値を入れる（チャットや GitHub には貼らない）
 
 | 環境変数 | 値 |
@@ -133,22 +133,30 @@ docker build -t studia:local .
 
 `DJANGO_SECRET_KEY` は Render が作る。URL（`ALLOWED_HOSTS`、メールのリンクの先）は、Render が入れる `RENDER_EXTERNAL_HOSTNAME`・`RENDER_EXTERNAL_URL` から自動で決まる。
 
-3. デプロイが終わったら、サービスの URL（例: `https://studia.onrender.com`）を開く
+3. Blueprint の「Syncs」に緑のチェックが付いたら、左の「Resources」→ サービス `studia` を開く。状態が「Live」になり、「Logs」に `Listening at:` が出ていれば起動している
+4. サービスの URL を開く。名前 `studia` がほかで使われていると、Render が後ろに文字を足す（例: `https://studia-xxxx.onrender.com`）。本番の URL は、リポジトリ（public）には書かない
 
 ### 7-3. 自分の管理者アカウントを作る（最初の 1 回）
 
 無料の Render ではサーバーの中でコマンドを打てないので、手元から本番の DB に向けて実行する。
 
 ```bash
-# リポジトリ直下で。.env.local の DATABASE_URL_UNPOOLED（本番の DB）を使う
-set -a; . ./.env.local; set +a
 cd backend
-DATABASE_URL="$DATABASE_URL_UNPOOLED" uv run python manage.py createsuperuser
+# .env.local の DATABASE_URL_UNPOOLED（本番の DB）を、このコマンドの中だけで使う
+( set -a; . ../.env.local; set +a; DATABASE_URL="$DATABASE_URL_UNPOOLED" uv run python manage.py createsuperuser )
 ```
+
+全体を `( )` で囲むのは、本番の接続先をターミナルに残さないため。残っていると、そのあと同じターミナルで `runserver` などを動かしたときに、本番の DB につながってしまう。`.env.local` は `neon init` が作ったファイル（Git には入らない）。
 
 `seed` は本番では動かない（DEBUG=False のときは止まる）。
 
-### 7-4. 更新
+### 7-4. 本番で確かめること（2026-12-21 に確認済み）
+
+- ログイン（作った管理者で）
+- 「パスワードを忘れた」で、自分の Gmail に【Studia】のメールが届く
+- 編集画面で図をアップロードし、プレビューに出る（B2 に保存できている）
+
+### 7-5. 更新
 
 main にマージすると、Render が自動でビルドし直して入れ替える（数分）。
 
