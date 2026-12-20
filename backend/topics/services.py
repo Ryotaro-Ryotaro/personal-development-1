@@ -3,6 +3,7 @@
 published_at と content_updated_at は、ここだけで付ける（requirements.md 5 章の表）。
 """
 
+import re
 from dataclasses import dataclass
 
 from django.core.exceptions import ValidationError
@@ -14,6 +15,8 @@ from catalog.models import Unit
 from .models import CheckQuestion, Topic
 
 NEEDS_CHECK_MARK = "【要確認"
+# 取り込んだときの図の名前（image:u2t3-fig1 など）。アップロードして image:番号 に直すまで公開しない
+UNRESOLVED_FIGURE = re.compile(r"!\[[^\]]*\]\(image:(?!\d+\))")
 
 
 @dataclass
@@ -38,12 +41,20 @@ def _content_of(title: str, body: str, questions: list[tuple[str, str]]) -> tupl
 
 
 def _check_publishable(data: TopicData) -> None:
-    """【要確認】が残っているものは公開しない（docs/content-guide.md）。"""
+    """【要確認】や図の名前が残っているものは公開しない（docs/content-guide.md）。"""
+    if data.status != Topic.Status.PUBLISHED:
+        return
     texts = [data.title, data.body] + [t for q in data.questions for t in (q.question, q.answer)]
-    if data.status == Topic.Status.PUBLISHED and any(NEEDS_CHECK_MARK in t for t in texts):
+    if any(NEEDS_CHECK_MARK in t for t in texts):
         raise ValidationError(
             "【要確認】が残っているので公開できません。直してから公開してください。",
             code="needs_check",
+        )
+    if any(UNRESOLVED_FIGURE.search(t) for t in texts):
+        raise ValidationError(
+            "図の名前（image:名前）が残っているので公開できません。"
+            "図をアップロードして image:番号 に直してください。",
+            code="unresolved_figure",
         )
 
 

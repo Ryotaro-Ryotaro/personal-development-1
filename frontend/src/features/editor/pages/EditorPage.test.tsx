@@ -114,6 +114,23 @@ test('【要確認】が残っていると公開では保存できない', async
   expect(screen.getByRole('button', { name: '保存' })).toBeDisabled()
 })
 
+test('図の名前が残っていると公開では保存できない', async () => {
+  mockApi({
+    ...staffApi,
+    'GET /editor/topics/1000/': () => ({
+      body: { ...testEditorTopic, body: '![グラフ](image:u1t1-fig1)' },
+    }),
+  })
+  renderApp('/editor/topics/1000')
+
+  await userEvent.click(await screen.findByLabelText('公開'))
+
+  expect(
+    screen.getByText('図の名前（image:名前）が残っているので公開できません'),
+  ).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '保存' })).toBeDisabled()
+})
+
 test('既存のテーマを読み込み、確認問題を足して並べ替え、保存する', async () => {
   const { calls } = mockApi({
     ...staffApi,
