@@ -2,10 +2,12 @@ from django.contrib import admin
 from django.urls import include, path, re_path
 from drf_spectacular.views import SpectacularAPIView
 
+from core.api import SiteInfoView
 from core.views import spa_index
 
 api_v1 = [
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("site/", SiteInfoView.as_view(), name="site-info"),
     path("", include("accounts.urls")),
     path("", include("catalog.urls")),
     path("", include("topics.urls")),

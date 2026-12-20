@@ -1,4 +1,4 @@
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 
 import { AuthLayout } from '../../../components/AuthLayout/AuthLayout'
 import { acceptInvitation } from '../api'
@@ -9,6 +9,10 @@ export function InvitePage() {
   return (
     <AuthLayout title="パスワードの設定">
       <p>Studia へようこそ。ログインに使うパスワードを決めてください。</p>
+      <p>
+        パスワードを設定すると、<Link to="/terms">利用規約とプライバシーポリシー</Link>
+        に同意したことになります。
+      </p>
       <SetPasswordForm
         submit={(password) => acceptInvitation(uid, token, password)}
         submitLabel="設定する"

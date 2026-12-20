@@ -76,6 +76,9 @@ export function LoginPage() {
       <Link className={styles.link} to="/password-reset">
         パスワードを忘れた
       </Link>
+      <Link className={styles.link} to="/terms">
+        利用規約とプライバシーポリシー
+      </Link>
     </AuthLayout>
   )
 }

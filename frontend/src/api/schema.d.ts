@@ -298,6 +298,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/site/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description 利用規約の画面で使う情報。招待されたばかりの人も読めるよう、ログインしなくても返す。
+         *
+         *     問い合わせ先のアドレスはリポジトリ（public）に書かず、本番の環境変数から渡す。
+         */
+        get: operations["site_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/stars/": {
         parameters: {
             query?: never;
@@ -675,6 +696,9 @@ export interface components {
             uid: string;
             token: string;
             new_password: string;
+        };
+        SiteInfo: {
+            contact_email: string;
         };
         StarState: {
             starred: boolean;
@@ -1340,6 +1364,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedTopicListItemList"];
+                };
+            };
+        };
+    };
+    site_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteInfo"];
                 };
             };
         };

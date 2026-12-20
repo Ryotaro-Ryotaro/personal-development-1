@@ -108,6 +108,10 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Studia <noreply@localhost>")
 
+# 利用規約に書く問い合わせ先（管理者のメールアドレス）。
+# リポジトリ（public）には書かず、環境変数で渡す
+CONTACT_EMAIL = env("CONTACT_EMAIL", default="")
+
 # 本番でフロントと API のドメインが分かれたときだけ使う
 CORS_ALLOWED_ORIGINS: list[str] = env.list("CORS_ALLOWED_ORIGINS", default=[])
 

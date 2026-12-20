@@ -16,6 +16,7 @@ import { UnitPage } from '../features/catalog/pages/UnitPage'
 import { EditorListPage } from '../features/editor/pages/EditorListPage'
 import { EditorPage } from '../features/editor/pages/EditorPage'
 import { HomePage } from '../features/home/pages/HomePage'
+import { TermsPage } from '../features/legal/pages/TermsPage'
 import { SearchPage } from '../features/search/pages/SearchPage'
 import { SettingsPage } from '../features/settings/pages/SettingsPage'
 import { StarsPage } from '../features/stars/pages/StarsPage'
@@ -27,6 +28,8 @@ export const routes: RouteObject[] = [
   { path: '/invite/:uid/:token', element: <InvitePage /> },
   { path: '/password-reset', element: <PasswordResetRequestPage /> },
   { path: '/password-reset/:uid/:token', element: <PasswordResetConfirmPage /> },
+  // 利用規約は、招待されたばかりの人も読めるよう、ログインしなくても開ける
+  { path: '/terms', element: <TermsPage /> },
   {
     element: <RequireAnonymous />,
     children: [{ path: '/login', element: <LoginPage /> }],
