@@ -78,18 +78,18 @@ STORAGES = {
     },
 }
 
-# ---- メール（Gmail の SMTP） ----
+# ---- メール（Google Apps Script 経由で、管理者の Gmail から送る） ----
 
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = env("EMAIL_HOST", default="smtp.gmail.com")
-EMAIL_PORT = env.int("EMAIL_PORT", default=587)
-EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
-EMAIL_HOST_USER = env("EMAIL_HOST_USER")
-EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default=f"Studia <{EMAIL_HOST_USER}>")
+# Render の無料プランは SMTP を通さないので、HTTPS で Apps Script のウェブアプリに頼む
+# （core/mail_backends.py、docs/decisions/0014-mail-via-apps-script.md）
+EMAIL_BACKEND = "core.mail_backends.AppsScriptEmailBackend"
+APPS_SCRIPT_MAIL_URL = env("APPS_SCRIPT_MAIL_URL")
+APPS_SCRIPT_MAIL_SECRET = env("APPS_SCRIPT_MAIL_SECRET")
+# 利用規約の問い合わせ先（管理者のメールアドレス）。リポジトリには書かず、環境変数で渡す
+CONTACT_EMAIL = env("CONTACT_EMAIL")
+# 送り主の名前。アドレスは Apps Script を置いた Gmail になる
+DEFAULT_FROM_EMAIL = f"Studia <{CONTACT_EMAIL}>"
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
-# 利用規約の問い合わせ先。指定がなければ、送り主の Gmail（管理者のアドレス）にする
-CONTACT_EMAIL = env("CONTACT_EMAIL", default=EMAIL_HOST_USER)
 EMAIL_TIMEOUT = 20
 
 # ---- そのほか ----

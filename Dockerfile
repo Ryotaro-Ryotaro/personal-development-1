@@ -32,7 +32,8 @@ COPY --from=frontend /app/frontend/dist /app/frontend/dist
 RUN DJANGO_SECRET_KEY=build-only DATABASE_URL=postgres://build:build@localhost/build \
     AWS_STORAGE_BUCKET_NAME=build AWS_S3_ENDPOINT_URL=https://build.invalid \
     AWS_S3_REGION_NAME=build AWS_ACCESS_KEY_ID=build AWS_SECRET_ACCESS_KEY=build \
-    EMAIL_HOST_USER=build@example.com EMAIL_HOST_PASSWORD=build \
+    APPS_SCRIPT_MAIL_URL=https://build.invalid APPS_SCRIPT_MAIL_SECRET=build \
+    CONTACT_EMAIL=build@example.com \
     python manage.py collectstatic --noinput
 
 # root で動かさない（アプリはファイルを書かないので、読めれば十分。図は B2 に保存する）

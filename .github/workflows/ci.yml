@@ -55,8 +55,9 @@ jobs:
           AWS_S3_REGION_NAME: dummy
           AWS_ACCESS_KEY_ID: dummy
           AWS_SECRET_ACCESS_KEY: dummy
-          EMAIL_HOST_USER: dummy@example.com
-          EMAIL_HOST_PASSWORD: dummy
+          APPS_SCRIPT_MAIL_URL: https://dummy.invalid/exec
+          APPS_SCRIPT_MAIL_SECRET: dummy
+          CONTACT_EMAIL: dummy@example.com
 
   # 本番のイメージ（Render がビルドするもの）がビルドできるか
   docker:

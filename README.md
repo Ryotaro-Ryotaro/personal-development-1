@@ -25,7 +25,7 @@
 | DB | PostgreSQL 17（日本語の部分一致検索に pg_trgm） |
 | 開発用メール | Mailpit |
 | CI | GitHub Actions（Ruff・pytest・本番の設定の点検、ESLint・型チェック・Vitest・ビルド、Docker のビルド） |
-| 本番 | Render の無料のサービス 1 つ（Docker。Django が API と画面の両方を配る）、Neon（PostgreSQL 17）、Backblaze B2（図）、Gmail の SMTP。独自ドメインとクレジットカードは使わない |
+| 本番 | Render の無料のサービス 1 つ（Docker。Django が API と画面の両方を配る）、Neon（PostgreSQL 17）、Backblaze B2（図）、Gmail（Google Apps Script を中継にして送る）。独自ドメインとクレジットカードは使わない |
 
 開発中は PostgreSQL と Mailpit だけを Docker で動かし、Django と React は PC 上で直接動かす。手順は [docs/setup.md](docs/setup.md)。
 
