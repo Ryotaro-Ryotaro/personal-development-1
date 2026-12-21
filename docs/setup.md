@@ -128,8 +128,9 @@ docker build -t studia:local .
 | `AWS_S3_REGION_NAME` | B2 の Endpoint の真ん中（例: `us-west-004`） |
 | `AWS_ACCESS_KEY_ID` | B2 の keyID |
 | `AWS_SECRET_ACCESS_KEY` | B2 の applicationKey |
-| `EMAIL_HOST_USER` | 送り主の Gmail のアドレス |
-| `EMAIL_HOST_PASSWORD` | Gmail のアプリ パスワード（16 文字） |
+| `APPS_SCRIPT_MAIL_URL` | メールの中継（Apps Script）のウェブアプリの URL（7-7） |
+| `APPS_SCRIPT_MAIL_SECRET` | メールの中継の合言葉（7-7） |
+| `CONTACT_EMAIL` | 管理者の Gmail のアドレス（利用規約の問い合わせ先と、メールの送り主の表示） |
 
 `DJANGO_SECRET_KEY` は Render が作る。URL（`ALLOWED_HOSTS`、メールのリンクの先）は、Render が入れる `RENDER_EXTERNAL_HOSTNAME`・`RENDER_EXTERNAL_URL` から自動で決まる。
 
@@ -150,11 +151,13 @@ cd backend
 
 `seed` は本番では動かない（DEBUG=False のときは止まる）。
 
-### 7-4. 本番で確かめること（2026-12-21 に確認済み）
+### 7-4. 本番で確かめること
 
 - ログイン（作った管理者で）
-- 「パスワードを忘れた」で、自分の Gmail に【Studia】のメールが届く
+- 「パスワードを忘れた」で、自分の Gmail に【Studia】のメールが届く（7-7 のメールの中継を置いてから）
 - 編集画面で図をアップロードし、プレビューに出る（B2 に保存できている）
+
+ログインと図は 2026-12-21 に確認した。メールは、最初の Gmail の SMTP では送れていなかった（Render の無料プランは SMTP を通さない。decisions/0014）。
 
 ### 7-5. 更新
 
@@ -183,6 +186,26 @@ DJANGO_SETTINGS_MODULE=config.settings.remote uv run python manage.py import_top
 `DJANGO_SETTINGS_MODULE` を付けないと、手元の DB（Docker）に取り込む（図は `backend/media/` に入る）。試すときはこちらを使う。
 
 ふだんは、Claude Code で `/import-topics ~/studia-materials/線形代数学.txt` と打つ。形と数式の確かめ、`--dry-run`、書き込む前の確認を順に行う（`docs/content-guide.md` の 5-5）。
+
+### 7-7. メールの中継（Google Apps Script）を置く（最初の 1 回）
+
+Render の無料プランは、メールの通信（SMTP）を外に通さない。そこで、管理者の Google アカウントに小さなスクリプト（`docs/apps-script/mail.gs`）をウェブアプリとして置き、Django から HTTPS で頼んで Gmail から送る（decisions/0014）。送れるのは 1 日 100 件ほどまで。
+
+1. 合言葉を作る。ターミナルで次を実行し、出た文字列を控える（チャットや GitHub には貼らない）
+   ```bash
+   python3 -c "import secrets; print(secrets.token_urlsafe(32))"
+   ```
+2. 管理者の Google アカウントで https://script.google.com を開き、「新しいプロジェクト」を作る。名前は「Studia メール」。`コード.gs` の中身をすべて消し、`docs/apps-script/mail.gs` の中身を貼って保存する
+3. 左の歯車（プロジェクトの設定）→ いちばん下の「スクリプト プロパティを追加」で、プロパティ `STUDIA_MAIL_SECRET`、値に 1 の合言葉を入れて保存する
+4. エディタに戻り、上の関数の選び方で `sendTestMail` を選んで「実行」する。権限を求められるので、自分のアカウントを選ぶ。「Google はこのアプリを検証していません」と出たら「詳細」→「Studia メール（安全ではないページ）に移動」→「許可」。自分の Gmail に「【Studia】メールの中継の試し」が届けばよい（自分で書いたスクリプトなので、検証されていなくて問題ない）
+5. 右上の「デプロイ」→「新しいデプロイ」→ 種類の歯車で「ウェブアプリ」を選ぶ。「次のユーザーとして実行」は「自分」、「アクセスできるユーザー」は「全員」にしてデプロイする。出てきたウェブアプリの URL（`/exec` で終わる）を控える。「全員」にしないと Render から呼べない。合言葉が合わない頼みは送らないので、URL を知られても送られない
+6. Render のサービス `studia` →「Environment」で、`APPS_SCRIPT_MAIL_URL`（5 の URL）、`APPS_SCRIPT_MAIL_SECRET`（1 の合言葉）、`CONTACT_EMAIL`（管理者の Gmail のアドレス）を足し、古い `EMAIL_HOST_USER`・`EMAIL_HOST_PASSWORD` を消して保存する。保存すると、Render が入れ直す
+7. Gmail のアプリ パスワードは要らなくなったので、Google アカウントの「アプリ パスワード」から消す
+8. 本番の「パスワードを忘れた」で、自分の Gmail にメールが届くことを確かめる
+
+スクリプトを直したときは、「デプロイ」→「デプロイを管理」→ 鉛筆 →「バージョン」を「新バージョン」にしてデプロイし直す（URL は変わらない）。
+
+うまく送れないときは、Render の「Logs」に `AppsScriptMailError` が出る。`forbidden` は合言葉の違い、「返事を読めません」はウェブアプリの「アクセスできるユーザー」が「全員」になっていない、`daily_quota_exceeded` は 1 日の上限。
 
 ## 8. 困ったとき
 
